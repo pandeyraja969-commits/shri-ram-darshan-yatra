@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal — Shri Ram Darshan Yatra</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%23fdf8f0'/%3E%3Cpath d='M18 4L21.5 11.5L26 11L23 15.5V29H13V15.5L10 11L14.5 11.5L18 4Z' fill='none' stroke='%23b8430e' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 29H28' stroke='%23b8430e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap { max-width: 1080px; margin: 36px auto 64px; padding: 0 20px; }
+    .login-card { max-width: 440px; margin: 64px auto; }
+    .admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .booking-list { display: flex; flex-direction: column; gap: 14px; }
+    .booking-row { background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-soft); display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .status-pill { display: inline-block; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .status-pending { background: rgba(196, 150, 63, 0.16); color: #8c5c10; }
+    .status-approved { background: var(--success-bg); color: var(--success); }
+    .status-rejected { background: var(--danger-bg); color: var(--danger); }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-text">
+          <span class="brand-title">Shri Ram Darshan Yatra</span>
+          <span class="brand-sub">OWNER PORTAL</span>
+        </span>
+      </a>
+      <a href="/" class="btn btn-secondary btn-sm">← Public Website</a>
+    </div>
+  </header>
+
+  <main class="admin-wrap" id="admin-root"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
