@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /data/
 
 Sitemap: https://pandeyraja969-commits.github.io/shri-ram-darshan-yatra/sitemap.xml
