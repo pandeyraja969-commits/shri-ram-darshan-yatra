@@ -1,20 +1,19 @@
 # Shri Ram Darshan Yatra
 
-Pilgrimage tour website covering **Ayodhya**, **Varanasi (Kashi)**, **Vindhyachal**, and **Chitrakoot**, built as a static HTML/CSS/JS site with no build step required.
+Pilgrimage tours and travel website covering **Ayodhya**, **Varanasi (Kashi)**, **Vindhyachal**, **Chitrakoot**, and **Prayagraj**, plus combined circuits including the **Grand Four-Dham Sacred Circuit**. Built as a static HTML/CSS/JS site compatible with GitHub Pages.
 
-## Included Views
-- **Home** — Hero with interactive 4-city preview, Sacred Destinations showcase, Darshan Tier pricing across 5 circuits, day-wise Itinerary timeline, Highlights, Essentials, Travel/Payment/Cancellation policies, and Guest Voices carousel.
-- **Destinations** — Route distance strip, detailed temple guides, aarti timings, and pilgrim tips for Ayodhya, Varanasi, Vindhyachal, and Chitrakoot.
-- **Packages** — Side-by-side Silver/Gold/Platinum comparison, Guide Only option, Terms & Conditions, and Enquiry form wired to WhatsApp (`+91 9839288228`) and email (`purushottampandey74@gmail.com`).
-- **Booking** — 5-step reservation wizard with circuit/tier selection, auto-calculated departure dates, booker & visitor details, referral codes (`RAM10`, `KASHI5`, `FAMILY10`), and 10% hold deposit summary.
-
-## Deploy
-- **Vercel**: Import this repository on [vercel.com/new](https://vercel.com/new) (Framework Preset: *Other*, no build command, Output Directory: `.`).
-- **GitHub Pages**: Go to **Settings → Pages**, select branch `main` and folder `/ (root)`, and click **Save**.
-- **Netlify Drop**: Upload this folder directly to [app.netlify.com/drop](https://app.netlify.com/drop).
+## Key Features
+- **Central Configuration (`config.js`)** — Edit business contact details, destinations, individual packages, approved pricing rules, FAQs, and terms in one place.
+- **5 Independent Destinations & Dedicated Tour Pages** — Ayodhya Darshan Tour, Varanasi / Kashi Darshan, Vindhyachal Darshan, Chitrakoot Darshan, Prayagraj Darshan, and Grand Four-Dham Sacred Circuit (`#package/<id>`).
+- **Honest Pricing** — Preserves existing owner-approved pricing on `Ayodhya Darshan Tour`, `Chitrakoot Darshan`, and combined circuits. New individual tours without approved pricing show **Request a Quote**.
+- **Package Comparison** — Side-by-side comparison of **Silver**, **Gold**, and **Platinum** packages with live per-person and total estimated cost calculations. **Guide Only Service** is clearly separated so it is not confused with a full travel package.
+- **7-Step Booking Request Flow** — Tour selection, dates, travellers, pickup hub, customer details with inline validation, price summary, and submission screen showing **Booking Request Received — Awaiting Owner Approval** with a unique reference (`SRDY-REQ-YYYYMMDD-XXXX`). No online payment is collected.
+- **Owner Portal (Demo Mode)** — Located at `#owner` using browser `localStorage` only (no credentials or real customer PII in frontend code). Includes status filters, search, approve/reject/pending actions, WhatsApp follow-up links, and a checklist for connecting a real backend.
+- **WhatsApp Integration** — Pre-filled enquiry buttons targeting `+91 9839288228` across package pages, comparison cards, booking confirmation, contact section, and footer.
+- **SEO & Accessibility** — Open Graph metadata, Twitter cards, verified `TravelAgency` JSON-LD structured data, `robots.txt`, `sitemap.xml`, lazy-loaded images, and semantic HTML.
 
 ## Local Preview
-Open `index.html` directly or serve locally:
 ```bash
 python3 -m http.server 8000
 ```
+Then open `http://localhost:8000`.

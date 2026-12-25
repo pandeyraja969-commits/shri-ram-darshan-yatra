@@ -1,412 +1,37 @@
-/* Shri Ram Darshan Yatra — Sacred Circuits Web App
-   Covering: Ayodhya • Varanasi (Kashi) • Vindhyachal • Chitrakoot
+/* Shri Ram Darshan Yatra — Application Logic
+   Reads business info, packages, pricing, itineraries, and FAQs from window.SITE_CONFIG (config.js).
+   English only. No backend credentials or real customer PII belong here.
 */
 
-const DESTINATIONS = [
-  {
-    id: 'ayodhya',
-    name: 'Ayodhya',
-    subtitle: 'Shri Ram Janmabhoomi',
-    tag: 'Janmabhoomi',
-    days: '2–3 Days',
-    image: 'assets/ayodhya.jpg',
-    caption: 'Golden Sunrise at Shri Ram Mandir, Ayodhya',
-    distanceFromPrev: 'Starting Point (Airport & Rail Hub)',
-    bestTime: 'Oct – Mar • Ram Navami & Deepotsav',
-    aarti: 'Saryu Aarti • 6:30 PM daily',
-    summary:
-      'The eternal birthplace of Maryada Purushottam Shri Ram. Experience serene morning darshan, ancient shrines, and glowing evening lamps along the sacred Saryu.',
-    highlights: [
-      'Shri Ram Janmabhoomi Mandir darshan assistance',
-      'Hanuman Garhi, Kanak Bhawan & Dashrath Mahal',
-      'Reserved seating for evening Saryu River Aarti',
-      'Guptar Ghat, Bharat Kund & Nageshwarnath Temple',
-    ],
-    attractions: [
-      { name: 'Shri Ram Janmabhoomi', note: 'Main darshan & parikrama complex' },
-      { name: 'Hanuman Garhi', note: 'Hilltop fort shrine visited first' },
-      { name: 'Kanak Bhawan', note: 'Golden temple gifted by Kaikeyi' },
-      { name: 'Ram Ki Paidi & Saryu', note: 'Lamps, evening aarti & river view' },
-      { name: 'Guptar Ghat', note: 'Peaceful ghat on the Saryu banks' },
-      { name: 'Bharat Kund (Nandigram)', note: 'Sacred site of Bharat’s penance' },
-    ],
-    tip: 'Dress modestly in traditional wear; mobile phones are deposited in free lockers before temple security.',
-    recommendedCircuit: 'ayodhya-classic',
-  },
-  {
-    id: 'varanasi',
-    name: 'Varanasi (Kashi)',
-    subtitle: 'City of Light & Moksha',
-    tag: 'Jyotirlinga & Ghats',
-    days: '2–3 Days',
-    image: 'assets/varanasi.jpg',
-    caption: 'Dashashwamedh Ghat Ganga Aarti at Dusk, Varanasi',
-    distanceFromPrev: 'From Ayodhya: ~210 km (4.5 hrs by road)',
-    bestTime: 'Oct – Mar • Dev Deepawali & Mahashivratri',
-    aarti: 'Ganga Aarti • 6:15 PM (Winter) / 7:00 PM (Summer)',
-    summary:
-      'One of the world’s oldest living cities. Seek blessings at Shri Kashi Vishwanath Jyotirlinga, drift past timeless stone ghats at dawn, and witness the radiant Ganga Aarti.',
-    highlights: [
-      'Shri Kashi Vishwanath Temple Corridor darshan',
-      'Dashashwamedh Ghat Ganga Aarti & boat ride',
-      'Sunrise Subah-e-Banaras boat cruise past Assi Ghat',
-      'Kal Bhairav, Sankat Mochan Hanuman & Sarnath',
-    ],
-    attractions: [
-      { name: 'Kashi Vishwanath Corridor', note: 'Sacred Jyotirlinga linked to Ganga' },
-      { name: 'Dashashwamedh Ghat', note: 'Grand evening fire Ganga Aarti' },
-      { name: 'Sankat Mochan Mandir', note: 'Revered shrine founded by Tulsidas' },
-      { name: 'Kal Bhairav Temple', note: 'Guardian deity (Kotwal) of Kashi' },
-      { name: 'Annapurna Devi Temple', note: 'Adjacent shrine of sacred abundance' },
-      { name: 'Sarnath & Dhamek Stupa', note: 'Serene heritage excursion (10 km)' },
-    ],
-    tip: 'Early morning Mangala or Sugam Darshan at Kashi Vishwanath avoids long queues, especially for senior citizens.',
-    recommendedCircuit: 'ayodhya-varanasi',
-  },
-  {
-    id: 'vindhyachal',
-    name: 'Vindhyachal',
-    subtitle: 'Maa Vindhyavasini Shakti Peeth',
-    tag: 'Shakti Peeth',
-    days: '1 Day',
-    image: 'assets/vindhyachal.jpg',
-    caption: 'Maa Vindhyavasini Hill Temple, Vindhyachal',
-    distanceFromPrev: 'From Varanasi: ~72 km (1.75 hrs by road)',
-    bestTime: 'Oct – Mar • Chaitra & Shardiya Navratri',
-    aarti: 'Mangala 4:00 AM • Shringar 7:30 PM',
-    summary:
-      'Nestled where the Vindhya hills meet the sacred Ganga, Vindhyachal is the revered abode of Maa Vindhyavasini—famous for the auspicious Trikona Parikrama linking three goddess shrines.',
-    highlights: [
-      'Maa Vindhyavasini Devi main temple darshan',
-      'Complete Trikona Parikrama (Vindhyavasini, Kali Khoh, Ashtabhuja)',
-      'Holy dip & prayer at Vindhyachal Ganga Ghat',
-      'Sita Kund & tranquil Vindhya hill viewpoints',
-    ],
-    attractions: [
-      { name: 'Maa Vindhyavasini Mandir', note: 'Heart of the Shakti Peeth circuit' },
-      { name: 'Kali Khoh Temple', note: 'Ancient cave shrine of Maa Mahakali' },
-      { name: 'Ashtabhuja Devi Temple', note: 'Hilltop abode of Maa Saraswati' },
-      { name: 'Sita Kund', note: 'Sacred spring steeped in Ramayana lore' },
-      { name: 'Diwan & Ganga Ghat', note: 'Quiet riverside morning rituals' },
-      { name: 'Trikona Corridor Path', note: 'Chauffeur-assisted 3-temple loop' },
-    ],
-    tip: 'Start the Trikona Parikrama early (around 6 AM) to finish comfortably before midday sun with zero rush.',
-    recommendedCircuit: 'grand-4dham',
-  },
-  {
-    id: 'chitrakoot',
-    name: 'Chitrakoot',
-    subtitle: 'Sacred Hills of Ram Vanvas',
-    tag: 'Vanvas Bhoomi',
-    days: '2 Days',
-    image: 'assets/chitrakoot.jpg',
-    caption: 'Serene Mandakini River at Ramghat, Chitrakoot',
-    distanceFromPrev: 'From Vindhyachal: ~195 km (4.5 hrs by road)',
-    bestTime: 'Oct – Mar • Sharad Purnima & Deepawali',
-    aarti: 'Mandakini Aarti • 6:00 PM at Ramghat',
-    summary:
-      'A forested sanctuary where Shri Ram, Mata Sita, and Lakshman spent eleven serene years of exile. Walk the sacred Kamadgiri hill and glide along the calm Mandakini at dusk.',
-    highlights: [
-      'Ramghat evening Mandakini Aarti & wooden boat ride',
-      'Sacred Kamadgiri Hill Parikrama & Bharat Milap Mandir',
-      'Gupt Godavari limestone caves & natural streams',
-      'Hanuman Dhara, Sati Anusuya Ashram & Sphatik Shila',
-    ],
-    attractions: [
-      { name: 'Ramghat (Mandakini)', note: 'Heritage steps, boats & twilight aarti' },
-      { name: 'Kamadgiri Parikrama', note: '5 km wish-fulfilling sacred loop' },
-      { name: 'Gupt Godavari Caves', note: 'Twin mystic caves with cool spring' },
-      { name: 'Hanuman Dhara', note: 'Hilltop spring shrine (ropeway available)' },
-      { name: 'Sati Anusuya Ashram', note: 'Lush riverside hermitage of sages' },
-      { name: 'Sphatik Shila', note: 'Riverside rock overlooking Mandakini' },
-    ],
-    tip: 'A ropeway at Hanuman Dhara and e-rickshaws around Kamadgiri make Chitrakoot comfortable for senior pilgrims.',
-    recommendedCircuit: 'chitrakoot-retreat',
-  },
-];
-
-const CIRCUITS = [
-  {
-    id: 'grand-4dham',
-    name: 'Grand 4-Dham Sacred Circuit',
-    shortName: 'Grand 4-Dham (7D/6N)',
-    route: 'Ayodhya • Varanasi • Vindhyachal • Chitrakoot',
-    days: 7,
-    nights: 6,
-    multiplier: 2.15,
-    pickupOptions: ['Ayodhya', 'Varanasi', 'Lucknow', 'Prayagraj'],
-    summary: 'Our signature all-in-one pilgrimage uniting Shri Ram Darshan, Kashi Vishwanath, Maa Vindhyavasini, and Chitrakoot Vanvas Bhoomi.',
-  },
-  {
-    id: 'ayodhya-classic',
-    name: 'Ayodhya Classic Retreat',
-    shortName: 'Ayodhya (3D/2N)',
-    route: 'Ayodhya Shri Ram Darshan',
-    days: 3,
-    nights: 2,
-    multiplier: 1,
-    pickupOptions: ['Ayodhya Airport', 'Ayodhya Dham Station', 'Lucknow'],
-    summary: 'Focused 3-day Ayodhya spiritual journey designed for families, NRIs, and devotees seeking unhurried Ram Lalla darshan.',
-  },
-  {
-    id: 'ayodhya-varanasi',
-    name: 'Ayodhya + Varanasi Darshan',
-    shortName: 'Ayodhya + Varanasi (5D/4N)',
-    route: 'Ayodhya • Varanasi (Kashi)',
-    days: 5,
-    nights: 4,
-    multiplier: 1.62,
-    pickupOptions: ['Ayodhya', 'Varanasi', 'Lucknow'],
-    summary: 'Combine Ram Janmabhoomi and Saryu Aarti with Kashi Vishwanath Jyotirlinga, sunrise boating, and Dashashwamedh Ganga Aarti.',
-  },
-  {
-    id: 'varanasi-vindhyachal',
-    name: 'Varanasi + Vindhyachal Shakti Tour',
-    shortName: 'Varanasi + Vindhyachal (3D/2N)',
-    route: 'Varanasi • Vindhyachal',
-    days: 3,
-    nights: 2,
-    multiplier: 1.12,
-    pickupOptions: ['Varanasi Airport', 'Varanasi Junction', 'Mirzapur'],
-    summary: 'A powerful Shiva & Shakti pilgrimage linking Kashi Vishwanath, Ganga Aarti, and the complete Vindhyachal Trikona Parikrama.',
-  },
-  {
-    id: 'chitrakoot-retreat',
-    name: 'Chitrakoot Vanvas Retreat',
-    shortName: 'Chitrakoot (2D/1N)',
-    route: 'Chitrakoot Dham',
-    days: 2,
-    nights: 1,
-    multiplier: 0.78,
-    pickupOptions: ['Prayagraj', 'Satna', 'Chitrakoot Station'],
-    summary: 'Serene immersion in Ramghat Mandakini Aarti, Kamadgiri Parikrama, Gupt Godavari, Hanuman Dhara, and Sati Anusuya Ashram.',
-  },
-];
-
-const TIERS = [
-  {
-    id: 'silver',
-    code: 'SILVER',
-    name: 'Silver Retreat',
-    badge: '',
-    basePrice: 10500,
-    guideOnly: false,
-    desc: 'Premium 3-star comfort with private AC sedan for smooth temple transfers.',
-    highlights: [
-      'Clean 3-star double-occupancy stays',
-      'Private AC sedan with local chauffeur',
-      'Daily satvik breakfast + 1 welcome dinner',
-      'Assisted darshan timing & temple coordination',
-    ],
-    inclusions: [
-      '3-star hotel stays (double sharing)',
-      'AC sedan for all transfers & sightseeing',
-      'Daily vegetarian breakfast',
-      'Temple darshan slot assistance',
-      'Toll, parking & driver allowance',
-    ],
-    exclusions: [
-      'Flights or train tickets',
-      'Lunch, extra snacks & personal expenses',
-      'Special VIP/puja samagri fees',
-    ],
-  },
-  {
-    id: 'gold',
-    code: 'GOLD',
-    name: 'Gold Retreat',
-    badge: 'Most Chosen',
-    basePrice: 14000,
-    guideOnly: false,
-    featured: true,
-    desc: 'Luxury 4-star stays with private AC SUV, expert guide, and reserved aarti views.',
-    highlights: [
-      'Handpicked 4-star boutique hotel stays',
-      'Private AC SUV (Innova/Ertiga) throughout',
-      'Dedicated storyteller guide at each dham',
-      'Reserved boat / prime aarti seating support',
-    ],
-    inclusions: [
-      '4-star hotel stays with breakfast & dinner',
-      'Private AC SUV with senior-friendly pacing',
-      'Expert local heritage & temple guide',
-      'Reserved Ganga / Saryu / Mandakini aarti slots',
-      'Chilled water, prasad box & 24×7 helpline',
-    ],
-    exclusions: [
-      'Flights or train tickets',
-      'Personal shopping & donations',
-      'Camera fees where applicable',
-    ],
-  },
-  {
-    id: 'platinum',
-    code: 'PLATINUM',
-    name: 'Platinum Retreat',
-    badge: 'Signature',
-    basePrice: 17000,
-    guideOnly: false,
-    desc: 'VIP suites, concierge host, priority darshan assistance & private river aarti.',
-    highlights: [
-      'Top-rated suite / heritage palace rooms',
-      'Luxury AC Crysta + early check-in support',
-      'Priority darshan assistance & private boat',
-      'Dedicated family / senior citizen concierge host',
-    ],
-    inclusions: [
-      'Suite accommodation with all satvik meals',
-      'Innova Crysta / luxury chauffeur vehicle',
-      'Priority Sugam darshan & private boat ride',
-      'Personal concierge & keepsake photos',
-      'Curated prasad hampers from all shrines',
-    ],
-    exclusions: [
-      'Airfare or rail fare',
-      'Personal offerings or custom havan charges',
-      'Travel insurance (optional add-on)',
-    ],
-  },
-  {
-    id: 'guide',
-    code: 'GUIDE',
-    name: 'Guide Only',
-    badge: 'Guide Only',
-    basePrice: 999,
-    guideOnly: true,
-    desc: 'Knowledgeable local darshan guide support without hotel stay or transport.',
-    highlights: [
-      'Verified Hindi & English-speaking guide',
-      'Optimized temple & aarti timing plan',
-      'Authentic legends & spiritual history',
-      'Ideal for self-drive & local pilgrims',
-    ],
-    inclusions: [
-      'Dedicated local guide for 6–8 hours',
-      'Queue-saving route & gate guidance',
-    ],
-    exclusions: [
-      'Hotel stay & meals',
-      'Vehicle, boat or ropeway tickets',
-    ],
-  },
-];
-
-const ITINERARIES = {
-  'grand-4dham': [
-    { day: 'Day 01', city: 'Ayodhya', title: 'The Golden Entrance & Saryu Aarti', desc: 'Private arrival pickup, hotel check-in, visit Hanuman Garhi and grand evening Saryu River Aarti with reserved seating.' },
-    { day: 'Day 02', city: 'Ayodhya', title: 'Shri Ram Janmabhoomi & Ramayana Circuit', desc: 'Unhurried morning Shri Ram Lalla darshan, Kanak Bhawan, Dashrath Mahal, Guptar Ghat, and Bharat Kund (Nandigram).' },
-    { day: 'Day 03', city: 'Varanasi', title: 'Journey to Kashi & Dashashwamedh Ganga Aarti', desc: 'Scenic drive to Varanasi (~210 km), check-in, evening wooden boat ride on the Ganga during the radiant Dashashwamedh Aarti.' },
-    { day: 'Day 04', city: 'Varanasi', title: 'Kashi Vishwanath Jyotirlinga & Sacred Ghats', desc: 'Sunrise boat cruise at Assi Ghat, Shri Kashi Vishwanath Corridor, Annapurna Devi, Kal Bhairav, Sankat Mochan & optional Sarnath.' },
-    { day: 'Day 05', city: 'Vindhyachal', title: 'Maa Vindhyavasini & Trikona Parikrama', desc: 'Morning drive to Vindhyachal (~72 km). Complete the sacred loop of Maa Vindhyavasini, Kali Khoh, Ashtabhuja Devi & Sita Kund, then continue toward Chitrakoot / Prayagraj stay.' },
-    { day: 'Day 06', city: 'Chitrakoot', title: 'Ramghat Mandakini Aarti & Kamadgiri', desc: 'Arrive in serene Chitrakoot, visit Bharat Milap Mandir, walk or ride e-rickshaw around Kamadgiri Parikrama, and enjoy twilight Mandakini Aarti.' },
-    { day: 'Day 07', city: 'Chitrakoot', title: 'Gupt Godavari, Hanuman Dhara & Farewell', desc: 'Morning visit to Gupt Godavari caves, Hanuman Dhara (ropeway optional), Sati Anusuya Ashram, prasad handover & drop-off at Prayagraj / Satna / Varanasi.' },
-  ],
-  'ayodhya-classic': [
-    { day: 'Day 01', city: 'Ayodhya', title: 'The Golden Entrance', desc: 'Private pickup, Hanuman Garhi, serene Shri Ram Janmabhoomi darshan assistance, and reserved Saryu Aarti seating.' },
-    { day: 'Day 02', city: 'Ayodhya', title: 'The Ramayana Circuit', desc: 'Guptar Ghat, Bharat Kund, Kanak Bhawan, Dashrath Mahal, and Nageshwarnath Temple with storyteller guide.' },
-    { day: 'Day 03', city: 'Ayodhya', title: 'Hidden Gems & Farewell', desc: 'Mani Parvat, Tulsi Smarak Bhawan, peaceful personal prayer time, prasad hamper, and private departure transfer.' },
-  ],
-  'ayodhya-varanasi': [
-    { day: 'Day 01', city: 'Ayodhya', title: 'Arrival, Hanuman Garhi & Saryu Aarti', desc: 'Warm welcome in Ayodhya, check-in, Hanuman Garhi visit, and glowing lamps at Ram Ki Paidi during evening Saryu Aarti.' },
-    { day: 'Day 02', city: 'Ayodhya', title: 'Shri Ram Mandir & Sacred Circuit', desc: 'Early Ram Lalla darshan, Kanak Bhawan, Dashrath Mahal, and Guptar Ghat.' },
-    { day: 'Day 03', city: 'Varanasi', title: 'Transfer to Kashi & Ganga Aarti', desc: 'Private AC drive to Varanasi, rest at your hotel, and sunset boat viewing of Dashashwamedh Ghat Ganga Aarti.' },
-    { day: 'Day 04', city: 'Varanasi', title: 'Vishwanath Corridor & Morning Ghats', desc: 'Subah-e-Banaras boat ride, Kashi Vishwanath Jyotirlinga, Annapurna Devi, Kal Bhairav, and Sankat Mochan.' },
-    { day: 'Day 05', city: 'Varanasi', title: 'Sarnath Heritage & Departure', desc: 'Morning excursion to Sarnath or local Banarasi silk market before seamless airport/station drop.' },
-  ],
-  'varanasi-vindhyachal': [
-    { day: 'Day 01', city: 'Varanasi', title: 'Sacred Kashi & Evening Ganga Aarti', desc: 'Arrival, Kashi Vishwanath Corridor darshan, and mesmerizing Dashashwamedh Ghat Ganga Aarti from a river boat.' },
-    { day: 'Day 02', city: 'Vindhyachal', title: 'Full Vindhyachal Trikona Parikrama', desc: 'Private morning drive to Vindhyachal (~72 km). Darshan at Maa Vindhyavasini, Kali Khoh, Ashtabhuja Devi, Sita Kund, and Ganga Ghat.' },
-    { day: 'Day 03', city: 'Varanasi', title: 'Sunrise Ghats & Farewell', desc: 'Morning Assi Ghat boat cruise, Sankat Mochan Hanuman, Kal Bhairav, and comfortable onward drop-off.' },
-  ],
-  'chitrakoot-retreat': [
-    { day: 'Day 01', city: 'Chitrakoot', title: 'Kamadgiri & Mandakini Evening Aarti', desc: 'Arrival transfer, Kamadgiri Parikrama & Bharat Milap Mandir, followed by boat ride and twilight aarti at Ramghat.' },
-    { day: 'Day 02', city: 'Chitrakoot', title: 'Gupt Godavari, Hanuman Dhara & Farewell', desc: 'Morning caves of Gupt Godavari, Hanuman Dhara ropeway shrine, Sphatik Shila, Sati Anusuya Ashram & departure.' },
-  ],
-};
-
-const TESTIMONIALS = [
-  {
-    quote: '“Every single shrine felt unhurried—from Shri Ram Lalla in Ayodhya to watching hundreds of lamps at Varanasi’s Ganga Aarti and climbing Vindhyachal smoothly with our parents. Truly effortless devotion.”',
-    author: 'RITIKA SHARMA • BENGALURU',
-    trip: 'Grand 4-Dham Circuit • Gold Retreat',
-  },
-  {
-    quote: '“Chitrakoot’s quiet evening at Ramghat was the highlight of our lives. The chauffeur knew every narrow lane, the boat was reserved before dusk, and our guide shared Ramayana stories that moved our whole family.”',
-    author: 'ARJUN MEHTA • MUMBAI',
-    trip: 'Ayodhya + Varanasi + Chitrakoot • Platinum Retreat',
-  },
-  {
-    quote: '“We came from London for Navratri darshan at Maa Vindhyavasini and Kashi Vishwanath. Completing the Trikona Parikrama with clean cars, warm satvik meals, and honest pricing exceeded every expectation.”',
-    author: 'NEHA & VIKRAM • DELHI NCR',
-    trip: 'Varanasi + Vindhyachal • Gold Retreat',
-  },
-];
-
-const MONTHS = [
-  { name: 'January', prime: true },
-  { name: 'February', prime: true },
-  { name: 'March', prime: true },
-  { name: 'April', prime: false },
-  { name: 'May', prime: false },
-  { name: 'June', prime: false },
-  { name: 'July', prime: false },
-  { name: 'August', prime: false },
-  { name: 'September', prime: false },
-  { name: 'October', prime: true },
-  { name: 'November', prime: true },
-  { name: 'December', prime: true },
-];
-
-const TERMS = [
-  'Government-issued photo ID (Aadhaar / Passport / Voter ID) is required at temple entry and hotel check-in.',
-  'Darshan timings and VIP/Sugam pass availability remain subject to official temple trust guidelines.',
-  'Satvik pure vegetarian meals are arranged across all stays; Jain/no-onion-garlic meals available on request.',
-  'Children below 5 years stay complimentary without extra bed; senior citizen wheelchair support is pre-arranged on notice.',
-  'Vehicle AC runs throughout highways and stops; narrow temple-lane e-rickshaws or boats are coordinated locally.',
-  'Festival weeks (Ram Navami, Navratri, Dev Deepawali, Deepotsav) carry limited inventory and advance confirmation.',
-  'Booking holds confirm with a 10% stage-wise deposit; full ID verification is completed offline after confirmation.',
-];
-
-// Referral codes for booking step 5
-const REFERRALS = {
-  RAM10: { label: '10% Devotee Welcome Discount', pct: 0.1 },
-  KASHI5: { label: '5% Kashi Yatra Special', pct: 0.05 },
-  FAMILY10: { label: '10% Family Group Blessing', pct: 0.1 },
-};
+const CFG = window.SITE_CONFIG;
+const STORAGE_KEY = 'srdy_demo_booking_requests_v1';
 
 // App State
 const state = {
-  route: 'home',
+  route: 'home', // home | destinations | packages | package | booking | owner
+  activePackageId: 'ayodhya-darshan',
   heroDestIndex: 0,
-  selectedCircuitId: 'grand-4dham',
-  itineraryCircuitId: 'grand-4dham',
-  testimonialIndex: 0,
-  enquiry: {
-    circuitId: 'grand-4dham',
-    tierId: 'gold',
-    travelers: 2,
-    name: '',
-    phone: '',
-    email: '',
-    date: '',
-    message: '',
-    submitted: false,
-  },
+  comparePackageId: 'ayodhya-darshan',
+  compareTravelers: 2,
+  openFaqIndex: 0,
+  ownerFilter: 'All',
+  ownerSearch: '',
+  ownerExpandedRef: null,
   booking: {
     step: 1,
-    circuitId: 'grand-4dham',
+    packageId: 'ayodhya-darshan',
     tierId: 'gold',
     arrivalDate: defaultArrivalDate(),
     travelers: 2,
-    pickupCity: 'Ayodhya',
+    pickupCity: 'Ayodhya Dham Airport',
     fullName: '',
+    mobile: '',
+    whatsappSame: true,
+    whatsapp: '',
     email: '',
-    phone: '',
     specialNotes: '',
-    additionalVisitors: [''],
-    referralInput: '',
-    appliedReferral: null,
-    confirmedRef: null,
+    errors: {},
+    submittedRequest: null,
   },
 };
 
@@ -416,23 +41,43 @@ function defaultArrivalDate() {
   return d.toISOString().slice(0, 10);
 }
 
-function getCircuit(id) {
-  return CIRCUITS.find((c) => c.id === id) || CIRCUITS[0];
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getPackage(id) {
+  return CFG.packages.find((p) => p.id === id) || CFG.packages[0];
+}
+
+function getDestination(id) {
+  return CFG.destinations.find((d) => d.id === id) || CFG.destinations[0];
 }
 
 function getTier(id) {
-  return TIERS.find((t) => t.id === id) || TIERS[1];
+  return CFG.tiers.find((t) => t.id === id) || CFG.tiers[1];
 }
 
 function formatINR(amount) {
   return '₹' + Math.round(amount).toLocaleString('en-IN');
 }
 
-function calcTierPrice(tier, circuit) {
+/* Preserved existing pricing logic:
+   - Guide Only: basePrice * min(days, 4)
+   - Full packages with approvedPricing === true: round(basePrice * multiplier / 100) * 100
+   - New unapproved individual tours: returns null ("Request a Quote")
+*/
+function calcTierUnitPrice(tier, pkg) {
   if (tier.guideOnly) {
-    return tier.basePrice * Math.max(1, Math.min(circuit.days, 4));
+    return tier.basePrice * Math.max(1, Math.min(pkg.days, 4));
   }
-  return Math.round((tier.basePrice * circuit.multiplier) / 100) * 100;
+  if (!pkg.approvedPricing || typeof pkg.multiplier !== 'number') {
+    return null;
+  }
+  return Math.round((tier.basePrice * pkg.multiplier) / 100) * 100;
+}
+
+function isQuoteOnly(tier, pkg) {
+  return !tier.guideOnly && (!pkg.approvedPricing || typeof pkg.multiplier !== 'number');
 }
 
 function calcDepartureDate(arrivalStr, days) {
@@ -444,7 +89,7 @@ function calcDepartureDate(arrivalStr, days) {
 }
 
 function formatDateNice(str) {
-  if (!str) return '—';
+  if (!str) return 'Flexible';
   const d = new Date(str + 'T00:00:00');
   if (Number.isNaN(d.getTime())) return str;
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -459,6 +104,60 @@ function escapeHtml(val) {
     .replaceAll("'", '&#39;');
 }
 
+function buildWhatsAppUrl(message) {
+  return `https://wa.me/${CFG.business.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
+
+function buildPackageWhatsAppMsg(pkg, tier, travelers, arrivalDate, extraNote) {
+  const lines = [
+    `Hello ${CFG.business.name}!`,
+    `I would like to enquire about: ${pkg.name} (${pkg.days}D/${pkg.nights}N).`,
+  ];
+  if (tier) {
+    const unit = calcTierUnitPrice(tier, pkg);
+    lines.push(`Selected Option: ${tier.name}${unit !== null ? ` (Est. ${formatINR(unit)}/person)` : ' (Request a Quote)'}`);
+  }
+  if (travelers) {
+    lines.push(`Travellers: ${travelers}`);
+  }
+  if (arrivalDate) {
+    lines.push(`Preferred Arrival Date: ${formatDateNice(arrivalDate)}`);
+  }
+  if (extraNote) {
+    lines.push(extraNote);
+  }
+  lines.push('Please share availability and final quotation.');
+  return lines.join('\n');
+}
+
+function generateRequestRef() {
+  const datePart = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `SRDY-REQ-${datePart}-${rand}`;
+}
+
+/* Demo LocalStorage persistence for Owner Portal */
+function loadRequests() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return [...CFG.demoSampleRequests];
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : [...CFG.demoSampleRequests];
+  } catch {
+    return [...CFG.demoSampleRequests];
+  }
+}
+
+function saveRequests(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore storage quota errors in restricted contexts
+  }
+}
+
 let toastTimer;
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -468,98 +167,172 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.hidden = true;
-  }, 3400);
+  }, 3600);
 }
 
-// Parse route from hash
+/* SVG Icons */
+const ICONS = {
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  hotel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14"/><path d="M3 14h18"/><path d="M7 10h2M15 10h2M7 18v2M17 18v2"/></svg>`,
+  car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>`,
+  compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  whatsapp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+};
+
+/* Hash Router */
 function syncRouteFromHash() {
   const raw = (window.location.hash || '#home').slice(1);
-  const [routePart, queryPart] = raw.split('?');
-  const allowed = ['home', 'destinations', 'packages', 'booking'];
-  state.route = allowed.includes(routePart) ? routePart : 'home';
+  const [pathPart, queryPart] = raw.split('?');
+
+  if (pathPart.startsWith('package/')) {
+    const pkgId = pathPart.slice('package/'.length);
+    const matched = CFG.packages.find((p) => p.id === pkgId);
+    if (matched) {
+      state.route = 'package';
+      state.activePackageId = matched.id;
+      state.comparePackageId = matched.id;
+      state.booking.packageId = matched.id;
+      state.booking.pickupCity = matched.pickupOptions[0];
+    } else {
+      state.route = 'packages';
+    }
+  } else {
+    const allowed = ['home', 'destinations', 'packages', 'booking', 'owner'];
+    state.route = allowed.includes(pathPart) ? pathPart : 'home';
+  }
 
   if (queryPart) {
     const params = new URLSearchParams(queryPart);
-    const c = params.get('circuit');
-    const t = params.get('package');
-    if (c && CIRCUITS.some((x) => x.id === c)) {
-      state.selectedCircuitId = c;
-      state.itineraryCircuitId = c;
-      state.booking.circuitId = c;
-      state.enquiry.circuitId = c;
+    const pkgParam = params.get('package') || params.get('circuit');
+    const tierParam = params.get('tier');
+    const stepParam = params.get('step');
+    if (pkgParam && CFG.packages.some((p) => p.id === pkgParam)) {
+      const p = getPackage(pkgParam);
+      state.booking.packageId = p.id;
+      state.comparePackageId = p.id;
+      state.activePackageId = p.id;
+      if (!p.pickupOptions.includes(state.booking.pickupCity)) {
+        state.booking.pickupCity = p.pickupOptions[0];
+      }
     }
-    if (t && TIERS.some((x) => x.id === t)) {
-      state.booking.tierId = t;
-      state.enquiry.tierId = t;
+    if (tierParam && CFG.tiers.some((t) => t.id === tierParam)) {
+      state.booking.tierId = tierParam;
+    }
+    if (stepParam) {
+      const s = Number(stepParam);
+      if (s >= 1 && s <= 7) state.booking.step = s;
     }
   }
 }
 
-function navigate(hash) {
-  window.location.hash = hash;
+function updateDocumentMeta() {
+  let title = `${CFG.business.name} — Ayodhya, Varanasi, Vindhyachal, Chitrakoot & Prayagraj Tours`;
+  if (state.route === 'destinations') {
+    title = `Pilgrimage Destinations | ${CFG.business.name}`;
+  } else if (state.route === 'packages') {
+    title = `Tour Packages & Comparison | ${CFG.business.name}`;
+  } else if (state.route === 'package') {
+    const pkg = getPackage(state.activePackageId);
+    title = `${pkg.name} (${pkg.days}D/${pkg.nights}N) | ${CFG.business.name}`;
+  } else if (state.route === 'booking') {
+    title = `Request a Booking | ${CFG.business.name}`;
+  } else if (state.route === 'owner') {
+    title = `Owner Portal (Demo) | ${CFG.business.name}`;
+  }
+  document.title = title;
 }
 
-// SVG Helper Icons
-const ICONS = {
-  crown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>`,
-  hotel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14"/><path d="M3 14h18"/><path d="M7 10h2M15 10h2M7 18v2M17 18v2"/></svg>`,
-  car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>`,
-  compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg>`,
-};
+/* Shared Section Components */
+function renderPackagePriceLabel(pkg) {
+  if (!pkg.approvedPricing) {
+    return `<span class="price-quote-tag">Request a Quote</span>`;
+  }
+  const silver = getTier('silver');
+  const starting = calcTierUnitPrice(silver, pkg);
+  return `<span class="pkg-price-inline">${formatINR(starting)}</span> <span class="pkg-price-unit-inline">starting / person</span>`;
+}
 
-// Reusable Section Builders
-function renderCircuitPills(activeId, actionAttr) {
+function renderPackageCard(pkg) {
+  const isIndividual = pkg.type === 'individual';
+  const waMsg = buildPackageWhatsAppMsg(pkg, null, 2, null, '');
   return `
-    <div class="pill-bar" role="tablist" aria-label="Select Pilgrimage Circuit">
-      ${CIRCUITS.map(
-        (c) => `
-          <button
-            type="button"
-            class="filter-pill ${c.id === activeId ? 'active' : ''}"
-            data-${actionAttr}="${c.id}"
-            role="tab"
-            aria-selected="${c.id === activeId}"
-          >
-            ${escapeHtml(c.shortName)}
-          </button>
-        `
-      ).join('')}
-    </div>
+    <article class="tour-card">
+      <div class="dest-media">
+        <img src="${pkg.image}" alt="${escapeHtml(pkg.name)} — ${escapeHtml(pkg.destination)}" loading="lazy" />
+        <span class="dest-tag">${isIndividual ? 'Individual Tour' : 'Combined Circuit'}</span>
+        <span class="dest-duration-badge">${pkg.days}D / ${pkg.nights}N</span>
+      </div>
+      <div class="dest-body">
+        <div class="dest-top">
+          <h3 class="dest-name">${escapeHtml(pkg.name)}</h3>
+        </div>
+        <p class="tour-route">${escapeHtml(pkg.destination)}</p>
+        <p class="dest-summary">${escapeHtml(pkg.summary)}</p>
+        <div class="tour-price-bar">
+          ${renderPackagePriceLabel(pkg)}
+        </div>
+        <div class="tour-card-actions">
+          <a href="#package/${pkg.id}" class="btn btn-primary btn-sm" style="flex:1;">View Details</a>
+          <a href="${buildWhatsAppUrl(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" aria-label="WhatsApp enquiry for ${escapeHtml(pkg.name)}">WhatsApp</a>
+        </div>
+      </div>
+    </article>
   `;
 }
 
-function renderTimelineSection(circuitId) {
-  const items = ITINERARIES[circuitId] || ITINERARIES['grand-4dham'];
-  const circuit = getCircuit(circuitId);
+function renderContactSection() {
+  const waUrl = buildWhatsAppUrl(
+    `Hello ${CFG.business.name}! I would like to enquire about planning a pilgrimage tour.`
+  );
   return `
-    <section class="section" id="itinerary-section">
+    <section class="section" id="contact-section">
+      <div class="container">
+        <div class="contact-banner">
+          <div>
+            <span class="kicker">PERSONAL ENQUIRY &amp; WHATSAPP</span>
+            <h2 class="contact-banner-title">Plan your pilgrimage directly with Shri Ram Darshan Yatra.</h2>
+            <p class="contact-banner-note">
+              ${escapeHtml(CFG.business.address)} • All travel arrangements are personally coordinated and confirmed only after owner approval.
+            </p>
+          </div>
+          <div class="contact-pills">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${ICONS.whatsapp}<span>WhatsApp ${escapeHtml(CFG.business.phoneDisplay)}</span></a>
+            <a href="tel:${CFG.business.phoneRaw}" class="btn btn-secondary btn-sm">Call ${escapeHtml(CFG.business.phoneDisplay)}</a>
+            <a href="mailto:${CFG.business.email}" class="btn btn-outline btn-sm">${escapeHtml(CFG.business.email)}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderFaqSection() {
+  return `
+    <section class="section" id="faq-section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">SIGNATURE ITINERARY</span>
-            <h2 class="section-title">Day-wise <em>Sacred Flow</em></h2>
-            <p class="section-subtitle">${escapeHtml(circuit.route)} — balanced mornings, restful afternoons, and unhurried evening aartis.</p>
+            <span class="kicker">FREQUENTLY ASKED QUESTIONS</span>
+            <h2 class="section-title">Clear Answers Before <em>You Request a Tour</em></h2>
           </div>
-          <a href="#booking?circuit=${circuit.id}" class="text-link">Customize this route →</a>
         </div>
-
-        ${renderCircuitPills(circuitId, 'itinerary-circuit')}
-
-        <div class="timeline">
-          ${items
-            .map(
-              (item, idx) => `
-                <article class="timeline-item">
-                  <div class="timeline-badge">0${idx + 1}</div>
-                  <div class="timeline-meta">
-                    <span class="timeline-day">${escapeHtml(item.day)}</span>
-                    <span class="timeline-city">${escapeHtml(item.city)}</span>
+        <div class="faq-list">
+          ${CFG.faqs
+            .map((item, idx) => {
+              const isOpen = state.openFaqIndex === idx;
+              return `
+                <article class="faq-item ${isOpen ? 'open' : ''}">
+                  <button type="button" class="faq-trigger" data-faq-idx="${idx}" aria-expanded="${isOpen}">
+                    <span>${escapeHtml(item.q)}</span>
+                    <span class="faq-plus" aria-hidden="true">${isOpen ? '−' : '+'}</span>
+                  </button>
+                  <div class="faq-answer" ${isOpen ? '' : 'hidden'}>
+                    <p>${escapeHtml(item.a)}</p>
                   </div>
-                  <h3 class="timeline-title">${escapeHtml(item.title)}</h3>
-                  <p class="timeline-desc">${escapeHtml(item.desc)}</p>
                 </article>
-              `
-            )
+              `;
+            })
             .join('')}
         </div>
       </div>
@@ -567,115 +340,34 @@ function renderTimelineSection(circuitId) {
   `;
 }
 
-function renderPoliciesSection() {
-  return `
-    <section class="section">
-      <div class="container">
-        <div class="policy-grid">
-          <div class="surface-card">
-            <span class="kicker">BEST TIME TO VISIT</span>
-            <h2 class="card-title" style="font-size:1.65rem;">Plan Darshan Around <em>Comfortable Travel Months</em></h2>
-            <p style="margin:0;color:var(--text-body);font-size:0.92rem;">
-              October through March brings pleasant mornings ideal for walking Ayodhya’s corridors, Varanasi’s ghats, Vindhyachal’s hilltop steps, and Chitrakoot’s Kamadgiri Parikrama.
-            </p>
-            <div class="months-grid">
-              ${MONTHS.map(
-                (m) => `<span class="month-pill ${m.prime ? 'prime' : ''}">${m.name}${m.prime ? ' ★' : ''}</span>`
-              ).join('')}
-            </div>
-            <div class="festival-notes">
-              <div class="festival-note">
-                <strong>Ayodhya</strong>
-                Ram Navami (Mar–Apr) &amp; Deepotsav (Oct–Nov)
-              </div>
-              <div class="festival-note">
-                <strong>Varanasi</strong>
-                Dev Deepawali (Nov) &amp; Mahashivratri (Feb–Mar)
-              </div>
-              <div class="festival-note">
-                <strong>Vindhyachal</strong>
-                Chaitra &amp; Shardiya Navratri Melas
-              </div>
-              <div class="festival-note">
-                <strong>Chitrakoot</strong>
-                Sharad Purnima &amp; Deepawali Amavasya
-              </div>
-            </div>
-          </div>
-
-          <div class="policy-stack">
-            <div class="surface-card">
-              <span class="kicker">PAYMENT POLICY</span>
-              <h3 class="card-title">Simple Stage-Wise Payment</h3>
-              <ul class="policy-list">
-                <li><span>At booking (up to 120 days prior)</span><span class="policy-val">10% deposit</span></li>
-                <li><span>60 days before departure</span><span class="policy-val">+20% milestone</span></li>
-                <li><span>30 days before departure</span><span class="policy-val">+50% milestone</span></li>
-                <li><span>15 days before departure</span><span class="policy-val">Remaining 20%</span></li>
-              </ul>
-            </div>
-
-            <div class="surface-card">
-              <span class="kicker">CANCELLATION POLICY</span>
-              <h3 class="card-title">Clear Refund Timeline</h3>
-              <ul class="policy-list">
-                <li><span>45+ days before departure</span><span class="policy-val">25% fee</span></li>
-                <li><span>15 to 44 days before departure</span><span class="policy-val">50% fee</span></li>
-                <li><span>Within 14 days / no-show</span><span class="policy-val">100% fee</span></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-function renderContactBanner() {
-  return `
-    <div class="contact-banner">
-      <div>
-        <span class="kicker">PLAN YOUR SACRED JOURNEY TODAY</span>
-        <h3 class="contact-banner-title">Don’t just visit sacred cities. Experience them.</h3>
-        <p class="contact-banner-note">
-          1/1212 Jankipuram Sector J, Lucknow 226021 • Limited VIP slots open for upcoming festival dates.
-        </p>
-      </div>
-      <div class="contact-pills">
-        <a href="tel:+919839288228" class="btn btn-primary btn-sm">+91 9839288228</a>
-        <a href="https://wa.me/919839288228?text=Namaste!%20I%20would%20like%20to%20plan%20a%20Shri%20Ram%20Darshan%20Yatra." target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">WhatsApp</a>
-        <a href="mailto:purushottampandey74@gmail.com" class="btn btn-outline btn-sm">purushottampandey74@gmail.com</a>
-      </div>
-    </div>
-  `;
-}
-
-// View: Home
+/* ============================================================
+   VIEW 1: HOME (Follows exact 11-section structure requested)
+   ============================================================ */
 function renderHome() {
-  const heroDest = DESTINATIONS[state.heroDestIndex];
-  const circuit = getCircuit(state.selectedCircuitId);
-  const testimonial = TESTIMONIALS[state.testimonialIndex];
+  const heroDest = CFG.destinations[state.heroDestIndex];
+  const individualPkgs = CFG.packages.filter((p) => p.type === 'individual');
+  const grandCircuit = getPackage('grand-4dham');
+  const grandWaUrl = buildWhatsAppUrl(buildPackageWhatsAppMsg(grandCircuit, null, 2, null, ''));
 
   return `
-    <!-- Hero -->
+    <!-- 1. Hero Section -->
     <section class="hero-wrap">
       <div class="container">
         <div class="hero-card">
           <div>
-            <span class="kicker kicker-light">PREMIUM SPIRITUAL RETREAT</span>
-            <h1 class="hero-title">Experience Ayodhya, Varanasi, <em>Vindhyachal &amp; Chitrakoot</em></h1>
+            <span class="kicker kicker-light">PILGRIMAGE TOURS &amp; TRAVEL</span>
+            <h1 class="hero-title">Sacred Journeys to <em>Ayodhya, Varanasi, Vindhyachal, Chitrakoot &amp; Prayagraj</em></h1>
             <p class="hero-desc">
-              Curated pilgrimage journeys from 2-day serene retreats to our signature 7-day Grand 4-Dham circuit — crafted for families, senior citizens, NRIs, and devotees who seek comfort alongside devotion.
+              Choose an individual destination tour or a combined pilgrimage circuit. Personally managed for Indian and international devotees, families, and senior citizens — with honest quotes and owner-approved bookings.
             </p>
             <div class="hero-actions">
-              <a href="#booking?circuit=${circuit.id}" class="btn btn-primary">Book Your Divine Journey</a>
-              <a href="#packages" class="btn btn-ivory">Explore Packages</a>
+              <a href="#package/ayodhya-darshan" class="btn btn-primary">Explore Ayodhya Tour</a>
+              <a href="#packages" class="btn btn-ivory">View All Packages</a>
             </div>
             <div class="hero-route-strip">
-              <span>Ayodhya</span><span class="hero-route-dot">•</span>
-              <span>Varanasi (Kashi)</span><span class="hero-route-dot">•</span>
-              <span>Vindhyachal</span><span class="hero-route-dot">•</span>
-              <span>Chitrakoot</span>
+              ${CFG.destinations
+                .map((d) => `<a href="#package/${d.packageId}" class="hero-route-link">${escapeHtml(d.name.replace(' (Kashi)', ''))}</a>`)
+                .join('<span class="hero-route-dot">•</span>')}
             </div>
           </div>
 
@@ -687,358 +379,424 @@ function renderHome() {
                   <div class="hero-cap-title">${escapeHtml(heroDest.name)}</div>
                   <div class="hero-cap-sub">${escapeHtml(heroDest.subtitle)}</div>
                 </div>
-                <a href="#destinations" class="btn btn-ivory btn-sm">Explore →</a>
+                <a href="#package/${heroDest.packageId}" class="btn btn-ivory btn-sm">View Tour →</a>
               </div>
             </div>
-            <div class="hero-thumbs" role="tablist" aria-label="Preview sacred destinations">
-              ${DESTINATIONS.map(
-                (d, i) => `
-                  <button
-                    type="button"
-                    class="hero-thumb ${i === state.heroDestIndex ? 'active' : ''}"
-                    data-hero-dest="${i}"
-                  >${escapeHtml(d.name.replace(' (Kashi)', ''))}</button>
-                `
-              ).join('')}
+            <div class="hero-thumbs hero-thumbs-5" role="tablist" aria-label="Preview sacred destinations">
+              ${CFG.destinations
+                .map(
+                  (d, i) => `
+                    <button
+                      type="button"
+                      class="hero-thumb ${i === state.heroDestIndex ? 'active' : ''}"
+                      data-hero-dest="${i}"
+                      role="tab"
+                      aria-selected="${i === state.heroDestIndex}"
+                    >${escapeHtml(d.name.replace(' (Kashi)', ''))}</button>
+                  `
+                )
+                .join('')}
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Sacred Destinations 4-Card Showcase -->
+    <!-- 2. Short Introduction -->
+    <section class="section-compact">
+      <div class="container">
+        <div class="intro-band">
+          <div>
+            <span class="kicker">WELCOME TO SHRI RAM DARSHAN YATRA</span>
+            <h2 class="section-title" style="font-size:1.95rem;">Dedicated Pilgrimage Planning, <em>Personally Managed</em></h2>
+          </div>
+          <p class="intro-text">
+            Based in Lucknow, Shri Ram Darshan Yatra assists Indian and international pilgrims visiting Uttar Pradesh’s most revered spiritual cities. Whether you wish to visit Ayodhya alone, explore Kashi or Prayagraj independently, or complete the combined Grand Four-Dham Sacred Circuit, every booking request is personally reviewed and confirmed by the owner before travel arrangements are finalized.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Individual Pilgrimage Destinations -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">SACRED DESTINATIONS</span>
-            <h2 class="section-title">Four Timeless Pillars of <em>Sanatan Faith</em></h2>
+            <span class="kicker">PILGRIMAGE DESTINATIONS</span>
+            <h2 class="section-title">Five Sacred Destinations — <em>Explore Independently</em></h2>
+            <p class="section-subtitle">Each destination can be planned as its own standalone tour without booking a compulsory circuit.</p>
           </div>
-          <a href="#destinations" class="text-link">View full destination guides →</a>
+          <a href="#destinations" class="text-link">View all destination guides →</a>
         </div>
 
-        <div class="dest-grid">
-          ${DESTINATIONS.map(
-            (d) => `
-              <article class="dest-card">
-                <div class="dest-media">
-                  <img src="${d.image}" alt="${escapeHtml(d.caption)}" loading="lazy" />
-                  <span class="dest-tag">${escapeHtml(d.tag)}</span>
-                </div>
-                <div class="dest-body">
-                  <div class="dest-top">
-                    <h3 class="dest-name">${escapeHtml(d.name)}</h3>
-                    <span class="dest-days">${escapeHtml(d.days)}</span>
+        <div class="dest-grid dest-grid-5">
+          ${CFG.destinations
+            .map(
+              (d) => `
+                <article class="dest-card">
+                  <div class="dest-media">
+                    <img src="${d.image}" alt="${escapeHtml(d.caption)}" loading="lazy" />
+                    <span class="dest-tag">${escapeHtml(d.tag)}</span>
                   </div>
-                  <p class="dest-summary">${escapeHtml(d.summary)}</p>
-                  <ul class="dest-list">
-                    ${d.highlights.slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
-                  </ul>
-                  <a href="#destinations" class="btn btn-secondary btn-sm btn-full">Explore ${escapeHtml(d.name.replace(' (Kashi)', ''))}</a>
-                </div>
-              </article>
-            `
-          ).join('')}
+                  <div class="dest-body">
+                    <div class="dest-top">
+                      <h3 class="dest-name">${escapeHtml(d.name)}</h3>
+                      <span class="dest-days">${escapeHtml(d.suggestedDuration)}</span>
+                    </div>
+                    <p class="dest-summary">${escapeHtml(d.summary)}</p>
+                    <ul class="dest-list">
+                      ${d.highlights.slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+                    </ul>
+                    <a href="#package/${d.packageId}" class="btn btn-secondary btn-sm btn-full">Explore ${escapeHtml(d.name.replace(' (Kashi)', ''))} Tour</a>
+                  </div>
+                </article>
+              `
+            )
+            .join('')}
         </div>
       </div>
     </section>
 
-    <!-- Retreat Packages -->
-    <section class="section" id="retreat-packages">
+    <!-- 4. Popular Individual Tour Packages -->
+    <section class="section" id="individual-tours">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">RETREAT PACKAGES</span>
-            <h2 class="section-title">Choose Your <em>Darshan Tier</em></h2>
-            <p class="section-subtitle">Switch circuits below to preview live per-person estimates for ${escapeHtml(circuit.name)} (${circuit.days}D/${circuit.nights}N).</p>
+            <span class="kicker">INDIVIDUAL TOUR PACKAGES</span>
+            <h2 class="section-title">Dedicated Tours for <em>Every Destination</em></h2>
+            <p class="section-subtitle">Transparent pricing on approved packages. New individual tours show “Request a Quote” until pricing is approved by the owner.</p>
           </div>
-          <a href="#packages" class="text-link">Compare inclusions, exclusions, and terms →</a>
+          <a href="#packages" class="text-link">Compare Silver, Gold, Platinum &amp; Guide Only →</a>
         </div>
 
-        ${renderCircuitPills(state.selectedCircuitId, 'home-circuit')}
-
-        <div class="package-grid">
-          ${TIERS.map((tier) => {
-            const price = calcTierPrice(tier, circuit);
-            return `
-              <article class="pkg-card ${tier.featured ? 'featured' : ''}">
-                <div class="pkg-top-row">
-                  <span class="pkg-tier-code">${tier.code}</span>
-                  ${tier.badge ? `<span class="pkg-badge">${escapeHtml(tier.badge)}</span>` : ''}
-                </div>
-                <h3 class="pkg-name">${escapeHtml(tier.name)}</h3>
-                <p class="pkg-desc">${escapeHtml(tier.desc)}</p>
-                <div class="pkg-price-wrap">
-                  <div class="pkg-price">${formatINR(price)}</div>
-                  <div class="pkg-price-unit">per person • ${tier.guideOnly ? `${Math.min(circuit.days, 4)} day guide` : `${circuit.days}D/${circuit.nights}N`}</div>
-                </div>
-                <ul class="pkg-features">
-                  ${tier.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
-                </ul>
-                <a href="#booking?circuit=${circuit.id}&package=${tier.id}" class="btn ${tier.featured ? 'btn-primary' : 'btn-secondary'} btn-full">
-                  Select Package
-                </a>
-              </article>
-            `;
-          }).join('')}
+        <div class="tours-grid">
+          ${individualPkgs.map(renderPackageCard).join('')}
         </div>
       </div>
     </section>
 
-    <!-- Signature Itinerary -->
-    ${renderTimelineSection(state.itineraryCircuitId)}
+    <!-- 5. Grand Four-Dham Sacred Circuit Spotlight -->
+    <section class="section">
+      <div class="container">
+        <div class="circuit-spotlight">
+          <div class="circuit-spotlight-media">
+            <img src="${grandCircuit.image}" alt="Grand Four-Dham Sacred Circuit covering Ayodhya, Varanasi, Vindhyachal and Chitrakoot" loading="lazy" />
+          </div>
+          <div class="circuit-spotlight-content">
+            <span class="kicker kicker-light">SIGNATURE COMBINED CIRCUIT</span>
+            <h2 class="circuit-spotlight-title">Grand Four-Dham Sacred Circuit</h2>
+            <p class="circuit-spotlight-desc">
+              Prefer a single combined pilgrimage? Our 7-day / 6-night Grand Four-Dham Sacred Circuit unites <strong>Ayodhya</strong>, <strong>Varanasi (Kashi)</strong>, <strong>Vindhyachal</strong>, and <strong>Chitrakoot</strong> with paced road transfers and comfortable rest windows.
+            </p>
+            <div class="circuit-meta-row">
+              <span><strong>Duration:</strong> 7 Days / 6 Nights</span>
+              <span><strong>Starting from:</strong> ${formatINR(calcTierUnitPrice(getTier('silver'), grandCircuit))} / person (Silver)</span>
+            </div>
+            <div class="hero-actions" style="margin-bottom:0;">
+              <a href="#package/grand-4dham" class="btn btn-primary">View Full Itinerary</a>
+              <a href="${grandWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ivory">Enquire on WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Experience Highlights -->
+    <!-- 6. Why Choose Us -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">EXPERIENCE HIGHLIGHTS</span>
-            <h2 class="section-title">Designed for Comfort <em>and Devotion</em></h2>
+            <span class="kicker">WHY CHOOSE US</span>
+            <h2 class="section-title">Practical, Transparent &amp; <em>Personally Coordinated</em></h2>
           </div>
         </div>
         <div class="highlights-grid">
           <div class="highlight-card">
-            <div class="highlight-icon">${ICONS.crown}</div>
-            <h3 class="highlight-title">VIP Darshan</h3>
-            <p class="highlight-desc">Smooth slot guidance and assistance at Shri Ram Mandir, Kashi Vishwanath, and Vindhyavasini Devi.</p>
-          </div>
-          <div class="highlight-card">
-            <div class="highlight-icon">${ICONS.hotel}</div>
-            <h3 class="highlight-title">Premium Stays</h3>
-            <p class="highlight-desc">Sanitized, family-friendly 3-star, 4-star, and heritage suite hotels near major ghats and temples.</p>
-          </div>
-          <div class="highlight-card">
-            <div class="highlight-icon">${ICONS.car}</div>
-            <h3 class="highlight-title">Private Chauffeur</h3>
-            <p class="highlight-desc">Dedicated AC sedan or SUV linking Ayodhya, Varanasi, Vindhyachal, and Chitrakoot at your own pace.</p>
+            <div class="highlight-icon">${ICONS.shield}</div>
+            <h3 class="highlight-title">Owner-Approved Bookings</h3>
+            <p class="highlight-desc">Every request is personally reviewed for real availability, dates, and travel logistics before confirmation.</p>
           </div>
           <div class="highlight-card">
             <div class="highlight-icon">${ICONS.compass}</div>
-            <h3 class="highlight-title">Expert Guide</h3>
-            <p class="highlight-desc">Local scholars bringing Ramayana lore, Shakti Peeth history, and Kashi’s living traditions to life.</p>
+            <h3 class="highlight-title">Independent Tour Options</h3>
+            <p class="highlight-desc">Visit Ayodhya, Varanasi, Vindhyachal, Chitrakoot, or Prayagraj separately—or combine destinations to match your schedule.</p>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-icon">${ICONS.users}</div>
+            <h3 class="highlight-title">Senior-Friendly Pacing</h3>
+            <p class="highlight-desc">Itineraries plan calmer morning temple visits, afternoon breaks, and road drop-offs near accessible entry points.</p>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-icon">${ICONS.car}</div>
+            <h3 class="highlight-title">Direct Communication</h3>
+            <p class="highlight-desc">Speak directly via WhatsApp, phone, or email—no misleading automated claims or hidden online checkout charges.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Retreat Essentials & Contact Banner -->
+    <!-- 7. How Booking Works -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">RETREAT ESSENTIALS</span>
-            <h2 class="section-title">Seamless Multi-Dham <em>Pilgrimage Logistics</em></h2>
+            <span class="kicker">HOW BOOKING WORKS</span>
+            <h2 class="section-title">Simple Enquiry to <em>Owner Approval</em></h2>
+          </div>
+          <a href="#booking" class="btn btn-primary btn-sm">Start Booking Request</a>
+        </div>
+        <div class="how-grid">
+          <div class="how-card">
+            <div class="how-num">01</div>
+            <h3 class="how-title">Choose Tour &amp; Dates</h3>
+            <p class="how-desc">Pick an individual destination tour or combined circuit, travel dates, group size, and pickup hub.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">02</div>
+            <h3 class="how-title">Submit Booking Request</h3>
+            <p class="how-desc">Share your contact details and any senior-citizen or meal requests. Receive a unique reference number immediately.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">03</div>
+            <h3 class="how-title">Owner Reviews Details</h3>
+            <p class="how-desc">The owner personally checks hotel options, transport availability, and final pricing—and contacts you on WhatsApp or phone.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-num">04</div>
+            <h3 class="how-title">Confirmed After Approval</h3>
+            <p class="how-desc">Your booking and travel services are treated as confirmed only after written owner approval and agreed terms.</p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="essentials-grid">
-          <div class="surface-card">
-            <div class="highlight-icon">${ICONS.hotel}</div>
-            <h3 class="card-title">Luxury Accommodations</h3>
-            <p style="margin:0;color:var(--text-body);font-size:0.9rem;">
-              Handpicked clean rooms across Ayodhya, Varanasi, Vindhyachal, and Chitrakoot with elevator access on request, early check-in options, and pure satvik dining.
+    <!-- 8. Customer Testimonials Policy Note (No invented reviews) -->
+    <section class="section-compact">
+      <div class="container">
+        <div class="surface-card honest-note-card">
+          <div>
+            <span class="kicker">GUEST FEEDBACK</span>
+            <h2 class="card-title" style="font-size:1.55rem;margin-bottom:8px;">Authentic Pilgrim Reviews Only</h2>
+            <p style="margin:0;color:var(--text-body);max-width:680px;">
+              We do not display fabricated ratings, invented customer counts, or unauthorized testimonials. Verified guest reviews will be published here only after genuine feedback and written customer permission.
             </p>
           </div>
-
-          <div class="surface-card">
-            <h3 class="card-title">Core Inclusions</h3>
-            <ul class="icon-list">
-              <li><span class="icon-circle icon-check">✓</span><span>Double-occupancy stays &amp; daily breakfast</span></li>
-              <li><span class="icon-circle icon-check">✓</span><span>Private AC vehicle with tolls &amp; parking</span></li>
-              <li><span class="icon-circle icon-check">✓</span><span>Darshan &amp; evening aarti coordination</span></li>
-              <li><span class="icon-circle icon-check">✓</span><span>24×7 pilgrim concierge helpline</span></li>
-            </ul>
-          </div>
-
-          <div class="surface-card">
-            <h3 class="card-title">Exclusions</h3>
-            <ul class="icon-list">
-              <li><span class="icon-circle icon-x">✕</span><span>Airfare or railway tickets to pickup hub</span></li>
-              <li><span class="icon-circle icon-x">✕</span><span>Personal puja samagri &amp; temple offerings</span></li>
-              <li><span class="icon-circle icon-x">✕</span><span>Lunch, shopping &amp; optional ropeway fees</span></li>
-            </ul>
-          </div>
-        </div>
-
-        ${renderContactBanner()}
-      </div>
-    </section>
-
-    <!-- Policies -->
-    ${renderPoliciesSection()}
-
-    <!-- Guest Voices -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="kicker">GUEST VOICES</span>
-            <h2 class="section-title">Stories of <em>Transformative Journeys</em></h2>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <blockquote class="testimonial-quote">${escapeHtml(testimonial.quote)}</blockquote>
-          <div class="testimonial-footer">
-            <div>
-              <div class="testimonial-author">${escapeHtml(testimonial.author)}</div>
-              <div class="testimonial-trip">${escapeHtml(testimonial.trip)}</div>
-            </div>
-            <div class="carousel-controls">
-              <div class="carousel-dots">
-                ${TESTIMONIALS.map(
-                  (_, i) => `
-                    <button
-                      type="button"
-                      class="carousel-dot ${i === state.testimonialIndex ? 'active' : ''}"
-                      data-testimonial="${i}"
-                      aria-label="Show review ${i + 1}"
-                    ></button>
-                  `
-                ).join('')}
-              </div>
-              <button type="button" class="circle-btn" id="prev-testimonial" aria-label="Previous review">‹</button>
-              <button type="button" class="circle-btn" id="next-testimonial" aria-label="Next review">›</button>
-            </div>
-          </div>
+          <a href="${buildWhatsAppUrl('Hello Shri Ram Darshan Yatra! I travelled with you recently and would like to share my genuine feedback.')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Share Your Feedback</a>
         </div>
       </div>
     </section>
+
+    <!-- 9. Frequently Asked Questions -->
+    ${renderFaqSection()}
+
+    <!-- 10 & 11. WhatsApp Enquiry & Contact Section -->
+    ${renderContactSection()}
   `;
 }
 
-// View: Destinations
+/* ============================================================
+   VIEW 2: DESTINATIONS (All 5 Sacred Destinations)
+   ============================================================ */
 function renderDestinations() {
   return `
     <div class="container">
       <section class="page-hero">
-        <span class="kicker kicker-light">FOUR SACRED DHAMS</span>
-        <h1 class="page-hero-title">Ayodhya, Varanasi, Vindhyachal &amp; Chitrakoot</h1>
+        <span class="kicker kicker-light">FIVE SACRED DESTINATIONS</span>
+        <h1 class="page-hero-title">Ayodhya, Varanasi, Vindhyachal, Chitrakoot &amp; Prayagraj</h1>
         <p class="page-hero-desc">
-          Explore the complete spiritual geography of our pilgrimage circuits—distances, darshan &amp; aarti timings, must-visit temples, and senior-friendly travel notes for each sacred city.
+          Explore each pilgrimage destination independently—must-visit temples, seasonal aarti guidance, connectivity notes, and senior-citizen travel information.
         </p>
         <div class="hero-actions" style="margin-bottom:0;">
-          <a href="#booking?circuit=grand-4dham" class="btn btn-primary">Book Grand 4-Dham Circuit</a>
-          <a href="#packages" class="btn btn-ivory">Compare Packages</a>
+          <a href="#packages" class="btn btn-primary">Compare Tour Packages</a>
+          <a href="#booking" class="btn btn-ivory">Request Custom Itinerary</a>
         </div>
       </section>
 
-      <div class="route-bar">
-        ${DESTINATIONS.map(
-          (d, i) => `
-            <div class="route-stop">
-              <div class="route-stop-num">Stop 0${i + 1} • ${escapeHtml(d.tag)}</div>
-              <div class="route-stop-name">${escapeHtml(d.name)}</div>
-              <div class="route-stop-meta">${escapeHtml(d.distanceFromPrev)}</div>
-            </div>
-          `
-        ).join('')}
-      </div>
-
       <section class="section">
-        ${DESTINATIONS.map(
-          (d, i) => `
-            <article class="dest-detail-card ${i % 2 === 1 ? 'reverse' : ''}" id="dest-${d.id}">
-              <div class="dest-detail-media">
-                <img src="${d.image}" alt="${escapeHtml(d.caption)}" />
-                <span class="dest-tag">${escapeHtml(d.tag)} • ${escapeHtml(d.days)}</span>
-              </div>
-              <div class="dest-detail-content">
-                <div>
-                  <span class="kicker">${escapeHtml(d.subtitle)}</span>
-                  <h2 class="section-title" style="font-size:2rem;">${escapeHtml(d.name)}</h2>
-                  <p style="margin:8px 0 0;color:var(--text-body);">${escapeHtml(d.summary)}</p>
+        ${CFG.destinations
+          .map(
+            (d, i) => `
+              <article class="dest-detail-card ${i % 2 === 1 ? 'reverse' : ''}" id="dest-${d.id}">
+                <div class="dest-detail-media">
+                  <img src="${d.image}" alt="${escapeHtml(d.caption)}" loading="lazy" />
+                  <span class="dest-tag">${escapeHtml(d.tag)} • ${escapeHtml(d.suggestedDuration)}</span>
                 </div>
+                <div class="dest-detail-content">
+                  <div>
+                    <span class="kicker">${escapeHtml(d.subtitle)}</span>
+                    <h2 class="section-title" style="font-size:2rem;">${escapeHtml(d.name)}</h2>
+                    <p style="margin:8px 0 0;color:var(--text-body);">${escapeHtml(d.summary)}</p>
+                  </div>
 
-                <div class="dest-attractions-grid">
-                  ${d.attractions
-                    .map(
-                      (a) => `
-                        <div class="attraction-item">
-                          <strong>${escapeHtml(a.name)}</strong>
-                          <span>${escapeHtml(a.note)}</span>
-                        </div>
-                      `
-                    )
-                    .join('')}
-                </div>
+                  <div class="dest-attractions-grid">
+                    ${d.attractions
+                      .map(
+                        (a) => `
+                          <div class="attraction-item">
+                            <strong>${escapeHtml(a.name)}</strong>
+                            <span>${escapeHtml(a.note)}</span>
+                          </div>
+                        `
+                      )
+                      .join('')}
+                  </div>
 
-                <div class="dest-info-row">
-                  <span><strong>Aarti:</strong> ${escapeHtml(d.aarti)}</span>
-                  <span><strong>Best Season:</strong> ${escapeHtml(d.bestTime)}</span>
-                </div>
+                  <div class="dest-info-row">
+                    <span><strong>Aarti:</strong> ${escapeHtml(d.aarti)}</span>
+                    <span><strong>Best Season:</strong> ${escapeHtml(d.bestTime)}</span>
+                    <span><strong>Access:</strong> ${escapeHtml(d.distanceInfo)}</span>
+                  </div>
 
-                <div class="notice-box">
-                  <strong>Pilgrim Tip:</strong> ${escapeHtml(d.tip)}
-                </div>
+                  <div class="notice-box">
+                    <strong>Senior Citizen Info:</strong> ${escapeHtml(d.seniorInfo)}<br />
+                    <strong>Pilgrim Tip:</strong> ${escapeHtml(d.tip)}
+                  </div>
 
-                <div class="form-actions" style="margin-top:4px;">
-                  <a href="#booking?circuit=${d.recommendedCircuit}" class="btn btn-primary btn-sm">Plan ${escapeHtml(d.name.replace(' (Kashi)', ''))} Tour</a>
-                  <a href="#booking?circuit=grand-4dham" class="btn btn-secondary btn-sm">Include in 4-Dham Circuit</a>
+                  <div class="form-actions" style="margin-top:4px;">
+                    <a href="#package/${d.packageId}" class="btn btn-primary btn-sm">View ${escapeHtml(d.name.replace(' (Kashi)', ''))} Tour Details</a>
+                    <a href="#booking?package=${d.packageId}" class="btn btn-secondary btn-sm">Request Booking</a>
+                    <a href="${buildWhatsAppUrl(buildPackageWhatsAppMsg(getPackage(d.packageId), null, 2, null, ''))}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
+                  </div>
                 </div>
-              </div>
-            </article>
-          `
-        ).join('')}
+              </article>
+            `
+          )
+          .join('')}
       </section>
     </div>
+    ${renderContactSection()}
   `;
 }
 
-// View: Packages
+/* ============================================================
+   VIEW 3: PACKAGES & COMPARISON
+   (All individual tours + circuits + Silver/Gold/Platinum vs Guide Only)
+   ============================================================ */
 function renderPackages() {
-  const circuit = getCircuit(state.selectedCircuitId);
-  const enqCircuit = getCircuit(state.enquiry.circuitId);
-  const enqTier = getTier(state.enquiry.tierId);
-  const enqEst = calcTierPrice(enqTier, enqCircuit) * Math.max(1, Number(state.enquiry.travelers) || 1);
+  const pkg = getPackage(state.comparePackageId);
+  const travelers = Math.max(1, Math.min(30, Number(state.compareTravelers) || 2));
+  const fullTiers = CFG.tiers.filter((t) => !t.guideOnly);
   const guideTier = getTier('guide');
-
-  const mailSubject = encodeURIComponent(`Pilgrimage Enquiry — ${enqCircuit.name} (${enqTier.name})`);
-  const mailBody = encodeURIComponent(
-    `Namaste,\n\nI would like details for:\n- Circuit: ${enqCircuit.name} (${enqCircuit.days}D/${enqCircuit.nights}N)\n- Tier: ${enqTier.name}\n- Travelers: ${state.enquiry.travelers}\n- Preferred Date: ${state.enquiry.date || 'Flexible'}\n- Name: ${state.enquiry.name}\n- Phone: ${state.enquiry.phone}\n\n${state.enquiry.message}`
-  );
+  const guideUnit = calcTierUnitPrice(guideTier, pkg);
+  const individualPkgs = CFG.packages.filter((p) => p.type === 'individual');
+  const circuitPkgs = CFG.packages.filter((p) => p.type === 'circuit');
 
   return `
     <div class="container">
       <section class="page-hero">
-        <span class="kicker kicker-light">PACKAGES &amp; ENQUIRY</span>
-        <h1 class="page-hero-title">Pilgrimage Packages with Complete Travel Details</h1>
+        <span class="kicker kicker-light">TOUR PACKAGES &amp; COMPARISON</span>
+        <h1 class="page-hero-title">Individual Destination Tours &amp; Combined Circuits</h1>
         <p class="page-hero-desc">
-          Compare Silver, Gold, and Platinum retreats across Ayodhya, Varanasi, Vindhyachal, and Chitrakoot—complete with transparent inclusions, exclusions, and stage-wise payment terms.
+          Browse each pilgrimage tour independently, then compare Silver, Gold, and Platinum full packages side by side. The Guide Only option is shown separately so it is never confused with a full travel package.
         </p>
-        <div class="hero-actions" style="margin-bottom:0;">
-          <button type="button" class="btn btn-primary" id="scroll-enquiry-btn">Enquire Now</button>
-          <a href="#booking?circuit=${circuit.id}" class="btn btn-ivory">Start Booking</a>
-        </div>
       </section>
 
+      <!-- Individual Packages Directory -->
       <section class="section">
         <div class="section-head">
           <div>
-            <span class="kicker">SELECT CIRCUIT</span>
-            <h2 class="section-title">Compare Tiers for <em>${escapeHtml(circuit.shortName)}</em></h2>
+            <span class="kicker">INDIVIDUAL DESTINATION TOURS</span>
+            <h2 class="section-title">Explore One Sacred City <em>at Your Pace</em></h2>
+          </div>
+        </div>
+        <div class="tours-grid">
+          ${individualPkgs.map(renderPackageCard).join('')}
+        </div>
+      </section>
+
+      <!-- Combined Circuits Directory -->
+      <section class="section-compact">
+        <div class="section-head">
+          <div>
+            <span class="kicker">COMBINED PILGRIMAGE CIRCUITS</span>
+            <h2 class="section-title">Multi-Destination <em>Sacred Circuits</em></h2>
+          </div>
+        </div>
+        <div class="tours-grid">
+          ${circuitPkgs.map(renderPackageCard).join('')}
+        </div>
+      </section>
+
+      <!-- Interactive Package Comparison -->
+      <section class="section" id="compare-tiers">
+        <div class="section-head">
+          <div>
+            <span class="kicker">PACKAGE COMPARISON</span>
+            <h2 class="section-title">Compare <em>Silver, Gold &amp; Platinum</em></h2>
+            <p class="section-subtitle">Select any tour and adjust the number of travellers to view per-person and total estimated cost.</p>
           </div>
         </div>
 
-        ${renderCircuitPills(state.selectedCircuitId, 'home-circuit')}
+        <div class="compare-controls surface-card">
+          <div class="field" style="flex:2;min-width:240px;">
+            <label for="cmp-package">Select Tour / Circuit</label>
+            <select id="cmp-package">
+              <optgroup label="Individual Destination Tours">
+                ${individualPkgs
+                  .map((p) => `<option value="${p.id}" ${p.id === pkg.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.days}D/${p.nights}N)${p.approvedPricing ? '' : ' — Request a Quote'}</option>`)
+                  .join('')}
+              </optgroup>
+              <optgroup label="Combined Circuits">
+                ${circuitPkgs
+                  .map((p) => `<option value="${p.id}" ${p.id === pkg.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.days}D/${p.nights}N)</option>`)
+                  .join('')}
+              </optgroup>
+            </select>
+          </div>
+          <div class="field" style="flex:1;min-width:160px;">
+            <label for="cmp-travelers">Number of Travellers</label>
+            <div class="stepper-input">
+              <button type="button" class="stepper-btn" id="cmp-dec" aria-label="Decrease travellers">−</button>
+              <input id="cmp-travelers" type="number" min="1" max="30" value="${travelers}" />
+              <button type="button" class="stepper-btn" id="cmp-inc" aria-label="Increase travellers">+</button>
+            </div>
+          </div>
+        </div>
 
-        <div class="compare-grid">
-          ${TIERS.filter((t) => !t.guideOnly)
+        <div class="compare-grid" style="margin-top:22px;">
+          ${fullTiers
             .map((tier) => {
-              const price = calcTierPrice(tier, circuit);
+              const unit = calcTierUnitPrice(tier, pkg);
+              const total = unit !== null ? unit * travelers : null;
+              const waUrl = buildWhatsAppUrl(buildPackageWhatsAppMsg(pkg, tier, travelers, null, ''));
               return `
                 <article class="compare-card ${tier.featured ? 'featured' : ''}">
                   <div>
                     <div class="pkg-top-row">
-                      <span class="pkg-tier-code">${tier.code}</span>
+                      <span class="pkg-tier-code">${escapeHtml(tier.code)}</span>
                       ${tier.badge ? `<span class="pkg-badge">${escapeHtml(tier.badge)}</span>` : ''}
                     </div>
                     <h3 class="pkg-name">${escapeHtml(tier.name)}</h3>
                     <p style="margin:0 0 12px;color:var(--text-muted);font-size:0.88rem;">${escapeHtml(tier.desc)}</p>
-                    <div class="pkg-price">${formatINR(price)}</div>
-                    <div class="pkg-price-unit">per person • ${circuit.days}D/${circuit.nights}N • ${escapeHtml(circuit.route)}</div>
+
+                    <div class="compare-price-box">
+                      ${
+                        unit !== null
+                          ? `
+                            <div class="pkg-price">${formatINR(unit)}</div>
+                            <div class="pkg-price-unit">estimated per person • ${pkg.days}D/${pkg.nights}N</div>
+                            <div class="compare-total-line">
+                              <span>Estimated Total (${travelers} ${travelers === 1 ? 'traveller' : 'travellers'}):</span>
+                              <strong>${formatINR(total)}</strong>
+                            </div>
+                          `
+                          : `
+                            <div class="pkg-price quote-price">Request a Quote</div>
+                            <div class="pkg-price-unit">Approved pricing pending owner confirmation</div>
+                            <div class="compare-total-line">
+                              <span>Group size:</span>
+                              <strong>${travelers} ${travelers === 1 ? 'traveller' : 'travellers'}</strong>
+                            </div>
+                          `
+                      }
+                    </div>
+                  </div>
+
+                  <div class="compare-specs">
+                    <div><strong>Stay:</strong> ${escapeHtml(tier.accommodation)}</div>
+                    <div><strong>Transport:</strong> ${escapeHtml(tier.transport)}</div>
+                    <div><strong>Meals:</strong> ${escapeHtml(tier.meals)}</div>
+                    <div><strong>Guide:</strong> ${escapeHtml(tier.guide)}</div>
                   </div>
 
                   <div class="inc-exc-split">
@@ -1057,8 +815,8 @@ function renderPackages() {
                   </div>
 
                   <div class="compare-actions">
-                    <a href="#booking?circuit=${circuit.id}&package=${tier.id}" class="btn ${tier.featured ? 'btn-primary' : 'btn-secondary'} btn-sm" style="flex:1;">Select Package</a>
-                    <button type="button" class="btn btn-outline btn-sm" data-prefill-enquiry="${tier.id}">Enquire</button>
+                    <a href="#booking?package=${pkg.id}&tier=${tier.id}" class="btn ${tier.featured ? 'btn-primary' : 'btn-secondary'} btn-sm" style="flex:1;">Request Booking</a>
+                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
                   </div>
                 </article>
               `;
@@ -1066,353 +824,537 @@ function renderPackages() {
             .join('')}
         </div>
 
-        <div class="guide-strip-card">
-          <div>
-            <span class="kicker" style="margin-bottom:4px;">GUIDE ONLY OPTION</span>
-            <h3 class="card-title" style="margin:0 0 4px;">Need Just an Expert Local Temple Guide?</h3>
-            <p style="margin:0;color:var(--text-body);font-size:0.9rem;">
-              Book our verified Hindi/English storyteller guide for ${escapeHtml(circuit.name)} — <strong>${formatINR(calcTierPrice(guideTier, circuit))} / person</strong> (excludes stay &amp; transport).
-            </p>
+        <!-- Separate Comparison Table -->
+        <div class="table-wrap surface-card" style="margin-top:24px;">
+          <h3 class="card-title" style="margin-bottom:14px;">Quick Side-by-Side Overview (${escapeHtml(pkg.shortName)})</h3>
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Silver Package</th>
+                <th>Gold Package</th>
+                <th>Platinum Package</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Per Person</strong></td>
+                ${fullTiers.map((t) => { const u = calcTierUnitPrice(t, pkg); return `<td>${u !== null ? formatINR(u) : 'Request a Quote'}</td>`; }).join('')}
+              </tr>
+              <tr>
+                <td><strong>Total (${travelers} pax)</strong></td>
+                ${fullTiers.map((t) => { const u = calcTierUnitPrice(t, pkg); return `<td><strong>${u !== null ? formatINR(u * travelers) : 'Request a Quote'}</strong></td>`; }).join('')}
+              </tr>
+              <tr>
+                <td><strong>Accommodation</strong></td>
+                <td>3-star style (post-approval)</td>
+                <td>4-star style (post-approval)</td>
+                <td>Suite / Heritage (post-approval)</td>
+              </tr>
+              <tr>
+                <td><strong>Transport</strong></td>
+                <td>Private AC Sedan</td>
+                <td>Private AC SUV</td>
+                <td>Luxury AC SUV (Crysta eq.)</td>
+              </tr>
+              <tr>
+                <td><strong>Meals</strong></td>
+                <td>Daily vegetarian breakfast</td>
+                <td>Breakfast &amp; dinner</td>
+                <td>All vegetarian meals</td>
+              </tr>
+              <tr>
+                <td><strong>Local Guide</strong></td>
+                <td>Timing coordination</td>
+                <td>Dedicated local guide</td>
+                <td>Dedicated guide + concierge</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Clearly Separated Guide Only Service -->
+        <div class="guide-only-section">
+          <div class="guide-strip-card">
+            <div>
+              <span class="kicker" style="margin-bottom:6px;">SEPARATE SERVICE — NOT A FULL TRAVEL PACKAGE</span>
+              <h3 class="card-title" style="margin:0 0 6px;">Guide Only Service (No Hotel, Meals, or Transport)</h3>
+              <p style="margin:0 0 8px;color:var(--text-body);font-size:0.92rem;max-width:680px;">
+                For self-drive visitors or travellers arranging their own hotels and transport, you can request a local English-speaking pilgrimage guide only.
+              </p>
+              <div class="guide-price-row">
+                <span><strong>Per Person Estimate (${Math.max(1, Math.min(pkg.days, 4))} day guide):</strong> ${formatINR(guideUnit)}</span>
+                <span><strong>Total (${travelers} pax):</strong> ${formatINR(guideUnit * travelers)}</span>
+              </div>
+              <p style="margin:6px 0 0;font-size:0.8rem;color:var(--text-muted);">
+                Excludes hotel stay, meals, vehicle, e-rickshaw, boat, ropeway, and temple trust fees.
+              </p>
+            </div>
+            <div class="guide-actions">
+              <a href="#booking?package=${pkg.id}&tier=guide" class="btn btn-secondary btn-sm">Request Guide Only</a>
+              <a href="${buildWhatsAppUrl(buildPackageWhatsAppMsg(pkg, guideTier, travelers, null, ''))}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
+            </div>
           </div>
-          <a href="#booking?circuit=${circuit.id}&package=guide" class="btn btn-secondary btn-sm">Reserve Guide Only</a>
         </div>
       </section>
 
+      <!-- Terms -->
       <section class="section-compact">
         <div class="surface-card">
           <span class="kicker">IMPORTANT NOTES</span>
-          <h2 class="card-title" style="font-size:1.5rem;">Common Terms &amp; Conditions</h2>
+          <h2 class="card-title" style="font-size:1.5rem;">Common Booking Terms</h2>
           <ul class="dest-list" style="margin-bottom:0;gap:8px;">
-            ${TERMS.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+            ${CFG.terms.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
           </ul>
         </div>
       </section>
-
-      ${renderPoliciesSection()}
-
-      <!-- Enquiry Form -->
-      <section class="section" id="enquire-now">
-        <div class="section-head">
-          <div>
-            <span class="kicker">ENQUIRE NOW</span>
-            <h2 class="section-title">Plan Your <em>Shri Ram Darshan Yatra</em></h2>
-            <p class="section-subtitle">Share your travel dates and group size. This demo form validates locally and pre-fills an email or WhatsApp message.</p>
-          </div>
-        </div>
-
-        <div class="two-col-form">
-          <form class="surface-card" id="enquiry-form">
-            <div class="form-grid">
-              <div class="field">
-                <label for="enq-circuit">Select Circuit</label>
-                <select id="enq-circuit" name="circuitId">
-                  ${CIRCUITS.map(
-                    (c) => `<option value="${c.id}" ${c.id === state.enquiry.circuitId ? 'selected' : ''}>${escapeHtml(c.shortName)}</option>`
-                  ).join('')}
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="enq-tier">Select Package Tier</label>
-                <select id="enq-tier" name="tierId">
-                  ${TIERS.map(
-                    (t) => `<option value="${t.id}" ${t.id === state.enquiry.tierId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`
-                  ).join('')}
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="enq-travelers">Travelers</label>
-                <input id="enq-travelers" name="travelers" type="number" min="1" max="40" value="${escapeHtml(state.enquiry.travelers)}" required />
-              </div>
-
-              <div class="field">
-                <label for="enq-date">Preferred Travel Date</label>
-                <input id="enq-date" name="date" type="date" value="${escapeHtml(state.enquiry.date)}" />
-              </div>
-
-              <div class="field">
-                <label for="enq-name">Full Name</label>
-                <input id="enq-name" name="name" type="text" placeholder="e.g., Ramesh Sharma" value="${escapeHtml(state.enquiry.name)}" required />
-              </div>
-
-              <div class="field">
-                <label for="enq-phone">Phone Number</label>
-                <input id="enq-phone" name="phone" type="tel" placeholder="+91 98XXX XXXXX" value="${escapeHtml(state.enquiry.phone)}" required />
-              </div>
-
-              <div class="field field-full">
-                <label for="enq-email">Email Address</label>
-                <input id="enq-email" name="email" type="email" placeholder="you@example.com" value="${escapeHtml(state.enquiry.email)}" required />
-              </div>
-
-              <div class="field field-full">
-                <label for="enq-message">Special Requests (Senior citizens, Jain food, custom pickup...)</label>
-                <textarea id="enq-message" name="message" placeholder="Tell us if you need wheelchair assistance, extra nights in Varanasi, or Navratri dates.">${escapeHtml(state.enquiry.message)}</textarea>
-              </div>
-            </div>
-
-            ${
-              state.enquiry.submitted
-                ? `<div class="notice-box notice-success" style="margin-top:16px;"><strong>Enquiry ready!</strong> Your details for ${escapeHtml(enqCircuit.name)} (${escapeHtml(enqTier.name)}) are prepared. Tap <strong>Open WhatsApp</strong> or <strong>Use Your Mail App</strong> below to send directly to our concierge.</div>`
-                : ''
-            }
-
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">Send Enquiry</button>
-              <button type="button" class="btn btn-secondary" id="copy-whatsapp-btn">Open WhatsApp</button>
-              <a href="mailto:purushottampandey74@gmail.com?subject=${mailSubject}&body=${mailBody}" class="btn btn-outline">Use Your Mail App</a>
-            </div>
-          </form>
-
-          <aside class="surface-card">
-            <span class="kicker">SELECTED PACKAGE</span>
-            <h3 class="card-title" style="font-size:1.5rem;">${escapeHtml(enqTier.name)}</h3>
-            <p style="margin:0 0 12px;color:var(--text-body);font-size:0.9rem;">${escapeHtml(enqCircuit.name)}<br /><span style="color:var(--text-muted);font-size:0.83rem;">${escapeHtml(enqCircuit.route)}</span></p>
-            <div class="summary-row"><span>Duration</span><strong>${enqCircuit.days}D / ${enqCircuit.nights}N</strong></div>
-            <div class="summary-row"><span>Rate / traveler</span><strong>${formatINR(calcTierPrice(enqTier, enqCircuit))}</strong></div>
-            <div class="summary-row"><span>Travelers</span><strong>${escapeHtml(state.enquiry.travelers)}</strong></div>
-            <div class="summary-row"><span>Estimated Total</span><span class="summary-total">${formatINR(enqEst)}</span></div>
-            <div class="summary-row"><span>10% Hold Deposit</span><strong>${formatINR(enqEst * 0.1)}</strong></div>
-            <div class="notice-box" style="margin-top:14px;">
-              <strong>Booking Note:</strong> Custom multi-city pickups from Ayodhya, Varanasi, Prayagraj, Lucknow, or Satna are happily arranged.
-            </div>
-          </aside>
-        </div>
-      </section>
     </div>
+    ${renderContactSection()}
   `;
 }
 
-// View: Booking Wizard (5 Steps)
+/* ============================================================
+   VIEW 4: DEDICATED PACKAGE DETAIL PAGE (#package/<id>)
+   Shows every required field clearly.
+   ============================================================ */
+function renderPackageDetail() {
+  const pkg = getPackage(state.activePackageId);
+  const fullTiers = CFG.tiers.filter((t) => !t.guideOnly);
+  const guideTier = getTier('guide');
+  const waUrl = buildWhatsAppUrl(buildPackageWhatsAppMsg(pkg, null, 2, null, ''));
+
+  return `
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="#home">Home</a> <span>/</span>
+        <a href="#packages">Packages</a> <span>/</span>
+        <span>${escapeHtml(pkg.name)}</span>
+      </div>
+
+      <section class="pkg-detail-hero">
+        <div class="pkg-detail-hero-media">
+          <img src="${pkg.image}" alt="${escapeHtml(pkg.name)} — ${escapeHtml(pkg.destination)}" />
+          <span class="dest-tag">${pkg.type === 'individual' ? 'Individual Tour' : 'Combined Circuit'}</span>
+        </div>
+        <div class="pkg-detail-hero-body">
+          <span class="kicker">${escapeHtml(pkg.destination)}</span>
+          <h1 class="pkg-detail-title">${escapeHtml(pkg.name)}</h1>
+          <p class="pkg-detail-summary">${escapeHtml(pkg.summary)}</p>
+
+          <div class="pkg-fact-grid">
+            <div class="pkg-fact">
+              <span>Duration</span>
+              <strong>${pkg.days} Days / ${pkg.nights} Nights</strong>
+            </div>
+            <div class="pkg-fact">
+              <span>Starting Price</span>
+              <strong>${pkg.approvedPricing ? `${formatINR(calcTierUnitPrice(getTier('silver'), pkg))} / person` : 'Request a Quote'}</strong>
+            </div>
+            <div class="pkg-fact">
+              <span>Pickup Options</span>
+              <strong>${escapeHtml(pkg.pickupOptions.slice(0, 2).join(', '))}${pkg.pickupOptions.length > 2 ? ' +' : ''}</strong>
+            </div>
+            <div class="pkg-fact">
+              <span>Booking Status</span>
+              <strong>Owner Approval Required</strong>
+            </div>
+          </div>
+
+          <div class="hero-actions" style="margin-bottom:0;margin-top:20px;">
+            <a href="#booking?package=${pkg.id}" class="btn btn-primary">Request Booking Enquiry</a>
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">${ICONS.whatsapp}<span>Enquire on WhatsApp</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Places Covered -->
+      <section class="section">
+        <div class="detail-two-col">
+          <div class="surface-card">
+            <span class="kicker">PLACES COVERED</span>
+            <h2 class="card-title" style="font-size:1.55rem;">Sacred Attractions Included</h2>
+            <ul class="icon-list" style="margin-top:12px;">
+              ${pkg.placesCovered
+                .map((place) => `<li><span class="icon-circle icon-check">✓</span><span>${escapeHtml(place)}</span></li>`)
+                .join('')}
+            </ul>
+          </div>
+
+          <div class="surface-card">
+            <span class="kicker">TRAVEL &amp; COMFORT DETAILS</span>
+            <h2 class="card-title" style="font-size:1.55rem;">What to Expect</h2>
+            <div class="expect-list">
+              <div><strong>Accommodation:</strong> Depends on selected tier (Silver / Gold / Platinum). Specific hotel properties are confirmed only after owner approval.</div>
+              <div><strong>Transportation:</strong> Private AC sedan (Silver), AC SUV (Gold), or luxury SUV (Platinum) for planned routes.</div>
+              <div><strong>Meals:</strong> Vegetarian meal plan confirmed according to selected package tier.</div>
+              <div><strong>Guide Availability:</strong> Local English-speaking guide included in Gold &amp; Platinum, or available separately via Guide Only.</div>
+              <div><strong>Pickup Locations:</strong> ${escapeHtml(pkg.pickupOptions.join(' • '))}</div>
+              <div><strong>Customer Suitability:</strong> ${escapeHtml(pkg.suitability)}</div>
+              <div><strong>Senior Citizen Info:</strong> ${escapeHtml(pkg.seniorInfo)}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suggested Itinerary -->
+      <section class="section-compact">
+        <div class="section-head">
+          <div>
+            <span class="kicker">SUGGESTED ITINERARY</span>
+            <h2 class="section-title">Day-by-Day <em>Plan (${pkg.days}D / ${pkg.nights}N)</em></h2>
+            <p class="section-subtitle">Timings can be adjusted after owner review based on your arrival time, weather, and temple schedules.</p>
+          </div>
+        </div>
+        <div class="timeline">
+          ${pkg.itinerary
+            .map(
+              (item, idx) => `
+                <article class="timeline-item">
+                  <div class="timeline-badge">0${idx + 1}</div>
+                  <div class="timeline-meta">
+                    <span class="timeline-day">${escapeHtml(item.day)}</span>
+                    <span class="timeline-city">${escapeHtml(item.city)}</span>
+                  </div>
+                  <h3 class="timeline-title">${escapeHtml(item.title)}</h3>
+                  <p class="timeline-desc">${escapeHtml(item.desc)}</p>
+                </article>
+              `
+            )
+            .join('')}
+        </div>
+      </section>
+
+      <!-- Pricing / Tiers for this package -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <span class="kicker">PACKAGE OPTIONS</span>
+            <h2 class="section-title">Choose Your Tier for <em>${escapeHtml(pkg.name)}</em></h2>
+            ${
+              !pkg.approvedPricing
+                ? `<p class="section-subtitle">${escapeHtml(pkg.quoteNote || 'Prices for this individual tour are shared as a custom quote after owner review.')}</p>`
+                : `<p class="section-subtitle">Per-person estimates below use the existing approved pricing configuration.</p>`
+            }
+          </div>
+          <a href="#packages" class="text-link">Full tier comparison →</a>
+        </div>
+
+        <div class="compare-grid">
+          ${fullTiers
+            .map((tier) => {
+              const unit = calcTierUnitPrice(tier, pkg);
+              const tWa = buildWhatsAppUrl(buildPackageWhatsAppMsg(pkg, tier, 2, null, ''));
+              return `
+                <article class="compare-card ${tier.featured ? 'featured' : ''}">
+                  <div>
+                    <div class="pkg-top-row">
+                      <span class="pkg-tier-code">${escapeHtml(tier.code)}</span>
+                      ${tier.badge ? `<span class="pkg-badge">${escapeHtml(tier.badge)}</span>` : ''}
+                    </div>
+                    <h3 class="pkg-name">${escapeHtml(tier.name)}</h3>
+                    <div class="pkg-price">${unit !== null ? formatINR(unit) : 'Request a Quote'}</div>
+                    <div class="pkg-price-unit">${unit !== null ? `est. per person • ${pkg.days}D/${pkg.nights}N` : 'Custom quote after review'}</div>
+                    <ul class="pkg-features" style="margin-top:14px;">
+                      ${tier.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="compare-actions">
+                    <a href="#booking?package=${pkg.id}&tier=${tier.id}" class="btn ${tier.featured ? 'btn-primary' : 'btn-secondary'} btn-sm" style="flex:1;">Request Enquiry</a>
+                    <a href="${tWa}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="guide-only-section">
+          <div class="guide-strip-card">
+            <div>
+              <span class="kicker" style="margin-bottom:4px;">SEPARATE OPTION — GUIDE ONLY</span>
+              <h3 class="card-title" style="margin:0 0 4px;">Need Only a Local Guide?</h3>
+              <p style="margin:0;color:var(--text-body);font-size:0.9rem;">
+                Estimated guide-only fee: <strong>${formatINR(calcTierUnitPrice(guideTier, pkg))} / person</strong> (${Math.max(1, Math.min(pkg.days, 4))} day guide). Does not include hotel stay, meals, or transport.
+              </p>
+            </div>
+            <a href="#booking?package=${pkg.id}&tier=guide" class="btn btn-secondary btn-sm">Request Guide Only</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    ${renderContactSection()}
+  `;
+}
+
+/* ============================================================
+   VIEW 5: 7-STEP BOOKING REQUEST FLOW
+   - Never confirms booking automatically
+   - Never collects payment online
+   - Generates unique SRDY-REQ reference
+   - Clearly marks Demo Mode vs Live Backend
+   ============================================================ */
 function renderBooking() {
   const b = state.booking;
-  const circuit = getCircuit(b.circuitId);
+  const pkg = getPackage(b.packageId);
   const tier = getTier(b.tierId);
-  const departureDate = calcDepartureDate(b.arrivalDate, circuit.days);
-  const unitPrice = calcTierPrice(tier, circuit);
-  const travelers = Math.max(1, Math.min(20, Number(b.travelers) || 1));
-  const subtotal = unitPrice * travelers;
-  const discount = b.appliedReferral ? Math.round(subtotal * b.appliedReferral.pct) : 0;
-  const grandTotal = subtotal - discount;
-  const depositNow = Math.round(grandTotal * 0.1);
+  const travelers = Math.max(1, Math.min(30, Number(b.travelers) || 1));
+  const departureDate = calcDepartureDate(b.arrivalDate, pkg.days);
+  const unitPrice = calcTierUnitPrice(tier, pkg);
+  const totalEstimate = unitPrice !== null ? unitPrice * travelers : null;
+  const quoteMode = unitPrice === null;
 
   const steps = [
-    { num: 1, title: 'Select package' },
-    { num: 2, title: 'Choose dates' },
-    { num: 3, title: 'Booker details' },
-    { num: 4, title: 'Visitor details' },
-    { num: 5, title: 'Review and pay' },
+    { num: 1, title: 'Select tour' },
+    { num: 2, title: 'Travel dates' },
+    { num: 3, title: 'Travellers' },
+    { num: 4, title: 'Pickup hub' },
+    { num: 5, title: 'Your details' },
+    { num: 6, title: 'Price summary' },
+    { num: 7, title: 'Request status' },
   ];
 
-  // Keep additionalVisitors array aligned with travelers - 1
-  const neededExtra = Math.max(0, travelers - 1);
-  while (b.additionalVisitors.length < neededExtra) b.additionalVisitors.push('');
-  if (b.additionalVisitors.length > neededExtra) b.additionalVisitors = b.additionalVisitors.slice(0, neededExtra);
+  let stepHtml = '';
 
-  let stepContent = '';
-  if (b.confirmedRef) {
-    stepContent = `
+  if (b.submittedRequest) {
+    const req = b.submittedRequest;
+    const confirmWa = buildWhatsAppUrl(
+      `Hello ${CFG.business.name}! I have submitted a booking request.\n` +
+      `Reference: ${req.ref}\n` +
+      `Package: ${req.packageName} (${req.tierName})\n` +
+      `Dates: ${formatDateNice(req.arrivalDate)} to ${formatDateNice(req.departureDate)}\n` +
+      `Travellers: ${req.travelers}\n` +
+      `Pickup: ${req.pickupCity}\n` +
+      `Name: ${req.fullName}\n` +
+      `Mobile: ${req.phone}\n` +
+      `Status: Awaiting Owner Approval\n` +
+      (req.isQuote ? 'Price: Request a Quote' : `Estimated Total: ${formatINR(req.estimatedTotal)}`)
+    );
+    stepHtml = `
       <div class="surface-card confirm-card">
-        <div class="confirm-icon">✓</div>
-        <span class="kicker">RESERVATION CONFIRMED (DEMO)</span>
-        <h2 class="section-title" style="font-size:2rem;">Jai Shri Ram! Your Yatra Hold Is Ready</h2>
-        <div class="ref-code-badge">${escapeHtml(b.confirmedRef)}</div>
-        <p style="max-width:540px;margin:0 auto 22px;color:var(--text-body);">
-          Thank you, <strong>${escapeHtml(b.fullName || 'Pilgrim Guest')}</strong>. Your tentative reservation for <strong>${escapeHtml(circuit.name)}</strong> (${escapeHtml(tier.name)}) for <strong>${travelers} traveler${travelers > 1 ? 's' : ''}</strong> is recorded locally for demonstration.
+        <div class="confirm-icon confirm-icon-pending">⏳</div>
+        <span class="kicker">DEMO MODE • NOT YET CONFIRMED</span>
+        <h2 class="section-title" style="font-size:1.95rem;">Booking Request Received — <em>Awaiting Owner Approval</em></h2>
+        <div class="ref-code-badge">${escapeHtml(req.ref)}</div>
+        <p style="max-width:580px;margin:0 auto 18px;color:var(--text-body);">
+          Thank you, <strong>${escapeHtml(req.fullName)}</strong>. Your enquiry for <strong>${escapeHtml(req.packageName)}</strong> (${escapeHtml(req.tierName)}) has been saved locally in this browser for demonstration.
         </p>
-        <div class="surface-card" style="max-width:520px;margin:0 auto 24px;text-align:left;background:var(--bg-ivory-soft);">
-          <div class="summary-row"><span>Travel Dates</span><strong>${formatDateNice(b.arrivalDate)} → ${formatDateNice(departureDate)}</strong></div>
-          <div class="summary-row"><span>Pickup Hub</span><strong>${escapeHtml(b.pickupCity)}</strong></div>
-          <div class="summary-row"><span>Total Estimate</span><strong>${formatINR(grandTotal)}</strong></div>
-          <div class="summary-row"><span>10% Booking Deposit</span><span class="summary-total">${formatINR(depositNow)}</span></div>
+
+        <div class="notice-box notice-warn" style="max-width:580px;margin:0 auto 20px;text-align:left;">
+          <strong>Important:</strong> Submitting this form does <strong>not</strong> confirm a booking. No hotel, vehicle, boat, or darshan slot has been reserved, and no payment has been collected. To send this request directly to the owner, click <strong>Send Request via WhatsApp</strong> below.
         </div>
+
+        <div class="surface-card" style="max-width:540px;margin:0 auto 22px;text-align:left;background:var(--bg-ivory-soft);">
+          <div class="summary-row"><span>Reference ID</span><strong>${escapeHtml(req.ref)}</strong></div>
+          <div class="summary-row"><span>Status</span><span class="status-pill status-pending">Awaiting Owner Approval</span></div>
+          <div class="summary-row"><span>Tour Package</span><strong>${escapeHtml(req.packageName)}</strong></div>
+          <div class="summary-row"><span>Tier / Service</span><strong>${escapeHtml(req.tierName)}</strong></div>
+          <div class="summary-row"><span>Travel Dates</span><strong>${formatDateNice(req.arrivalDate)} → ${formatDateNice(req.departureDate)}</strong></div>
+          <div class="summary-row"><span>Travellers</span><strong>${req.travelers}</strong></div>
+          <div class="summary-row"><span>Pickup Location</span><strong>${escapeHtml(req.pickupCity)}</strong></div>
+          <div class="summary-row"><span>Estimated Total</span><strong>${req.isQuote ? 'Request a Quote' : formatINR(req.estimatedTotal)}</strong></div>
+        </div>
+
         <div class="form-actions" style="justify-content:center;">
-          <button type="button" class="btn btn-primary" id="new-booking-btn">Start Another Booking</button>
-          <a href="#home" class="btn btn-secondary">Back to Home</a>
+          <a href="${confirmWa}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${ICONS.whatsapp}<span>Send Request via WhatsApp</span></a>
+          <a href="#owner" class="btn btn-secondary">View in Owner Portal (Demo)</a>
+          <button type="button" class="btn btn-outline" id="new-booking-btn">New Request</button>
         </div>
       </div>
     `;
   } else if (b.step === 1) {
-    stepContent = `
+    stepHtml = `
       <div class="surface-card">
-        <span class="kicker">STEP 1 OF 5</span>
-        <h2 class="card-title" style="font-size:1.55rem;">Select Circuit &amp; Darshan Tier</h2>
-        <div class="field" style="margin-bottom:16px;">
-          <label for="bk-circuit">Pilgrimage Circuit</label>
-          <select id="bk-circuit">
-            ${CIRCUITS.map(
-              (c) => `<option value="${c.id}" ${c.id === b.circuitId ? 'selected' : ''}>${escapeHtml(c.name)} — ${c.days}D/${c.nights}N (${escapeHtml(c.route)})</option>`
-            ).join('')}
+        <span class="kicker">STEP 1 OF 7</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Select Destination or Tour Package</h2>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="bk-package">Tour Package or Circuit</label>
+          <select id="bk-package">
+            <optgroup label="Individual Destination Tours">
+              ${CFG.packages
+                .filter((p) => p.type === 'individual')
+                .map((p) => `<option value="${p.id}" ${p.id === b.packageId ? 'selected' : ''}>${escapeHtml(p.name)} — ${p.days}D/${p.nights}N${p.approvedPricing ? '' : ' (Request a Quote)'}</option>`)
+                .join('')}
+            </optgroup>
+            <optgroup label="Combined Circuits">
+              ${CFG.packages
+                .filter((p) => p.type === 'circuit')
+                .map((p) => `<option value="${p.id}" ${p.id === b.packageId ? 'selected' : ''}>${escapeHtml(p.name)} — ${p.days}D/${p.nights}N</option>`)
+                .join('')}
+            </optgroup>
           </select>
         </div>
 
         <div class="tier-select-grid">
-          ${TIERS.map((t) => {
-            const p = calcTierPrice(t, circuit);
-            return `
-              <button type="button" class="tier-option ${t.id === b.tierId ? 'selected' : ''}" data-select-tier="${t.id}">
-                <div class="pkg-top-row" style="margin-bottom:6px;">
-                  <span class="pkg-tier-code">${t.code}</span>
-                  ${t.badge ? `<span class="pkg-badge">${escapeHtml(t.badge)}</span>` : ''}
-                </div>
-                <div style="font-family:var(--font-display);font-size:1.25rem;font-weight:600;color:var(--text-charcoal);">${escapeHtml(t.name)}</div>
-                <div style="font-size:0.83rem;color:var(--text-muted);margin:4px 0 10px;">${escapeHtml(t.desc)}</div>
-                <div style="font-family:var(--font-display);font-size:1.35rem;font-weight:700;color:var(--saffron);">${formatINR(p)} <span style="font-family:var(--font-body);font-size:0.78rem;color:var(--text-muted);font-weight:500;">/ person</span></div>
-              </button>
-            `;
-          }).join('')}
+          ${CFG.tiers
+            .map((t) => {
+              const p = calcTierUnitPrice(t, pkg);
+              return `
+                <button type="button" class="tier-option ${t.id === b.tierId ? 'selected' : ''}" data-select-tier="${t.id}">
+                  <div class="pkg-top-row" style="margin-bottom:6px;">
+                    <span class="pkg-tier-code">${escapeHtml(t.code)}</span>
+                    ${t.guideOnly ? `<span class="pkg-badge badge-muted">Separate Service</span>` : t.badge ? `<span class="pkg-badge">${escapeHtml(t.badge)}</span>` : ''}
+                  </div>
+                  <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:600;color:var(--text-charcoal);">${escapeHtml(t.name)}</div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);margin:4px 0 10px;">${escapeHtml(t.desc)}</div>
+                  <div style="font-family:var(--font-display);font-size:1.25rem;font-weight:700;color:var(--saffron);">
+                    ${p !== null ? `${formatINR(p)} <span style="font-family:var(--font-body);font-size:0.78rem;color:var(--text-muted);font-weight:500;">/ person</span>` : 'Request a Quote'}
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
         </div>
 
         <div class="wizard-nav">
-          <a href="#packages" class="btn btn-secondary btn-sm">Compare Details</a>
+          <a href="#packages" class="btn btn-secondary btn-sm">Compare Packages</a>
           <button type="button" class="btn btn-primary" data-goto-step="2">Continue to Dates →</button>
         </div>
       </div>
     `;
   } else if (b.step === 2) {
-    stepContent = `
+    stepHtml = `
       <div class="surface-card">
-        <span class="kicker">STEP 2 OF 5</span>
-        <h2 class="card-title" style="font-size:1.55rem;">Choose Travel Dates &amp; Pickup</h2>
+        <span class="kicker">STEP 2 OF 7</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Select Travel Dates</h2>
         <p style="margin:0 0 16px;color:var(--text-body);font-size:0.9rem;">
-          Departure date auto-calculates for your <strong>${escapeHtml(circuit.name)} (${circuit.days}D/${circuit.nights}N)</strong> itinerary.
+          Departure date is calculated automatically for <strong>${escapeHtml(pkg.name)} (${pkg.days}D/${pkg.nights}N)</strong>. Dates can be adjusted later during owner confirmation.
         </p>
         <div class="form-grid">
           <div class="field">
-            <label for="bk-arrival">Arrival Date</label>
-            <input id="bk-arrival" type="date" value="${escapeHtml(b.arrivalDate)}" required />
+            <label for="bk-arrival">Preferred Arrival Date</label>
+            <input id="bk-arrival" type="date" min="${todayISO()}" value="${escapeHtml(b.arrivalDate)}" required />
+            ${b.errors.arrivalDate ? `<span class="field-error">${escapeHtml(b.errors.arrivalDate)}</span>` : ''}
           </div>
           <div class="field">
-            <label for="bk-departure">Departure Date (Auto-calculated)</label>
+            <label for="bk-departure">Estimated Departure Date</label>
             <input id="bk-departure" type="date" value="${escapeHtml(departureDate)}" readonly style="background:var(--bg-ivory-soft);" />
           </div>
-          <div class="field field-full">
-            <label for="bk-pickup">Preferred Pickup City / Station</label>
-            <select id="bk-pickup">
-              ${circuit.pickupOptions
-                .map((opt) => `<option value="${escapeHtml(opt)}" ${b.pickupCity === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
-                .join('')}
-            </select>
-          </div>
-        </div>
-        <div class="notice-box" style="margin-top:16px;">
-          <strong>Festival Tip:</strong> If traveling around Ram Navami, Navratri, or Dev Deepawali, we recommend booking at least 45 days in advance for priority hotel allocation.
         </div>
         <div class="wizard-nav">
           <button type="button" class="btn btn-secondary" data-goto-step="1">← Back</button>
-          <button type="button" class="btn btn-primary" data-goto-step="3">Continue to Booker Details →</button>
+          <button type="button" class="btn btn-primary" id="step2-next-btn">Continue to Travellers →</button>
         </div>
       </div>
     `;
   } else if (b.step === 3) {
-    stepContent = `
+    stepHtml = `
       <div class="surface-card">
-        <span class="kicker">STEP 3 OF 5</span>
-        <h2 class="card-title" style="font-size:1.55rem;">Booker Details</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label for="bk-name">Full Name</label>
-            <input id="bk-name" type="text" placeholder="e.g., Ananya Verma" value="${escapeHtml(b.fullName)}" />
+        <span class="kicker">STEP 3 OF 7</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Enter Number of Travellers</h2>
+        <p style="margin:0 0 16px;color:var(--text-body);font-size:0.9rem;">
+          Let us know how many adults/children are travelling so we can calculate an accurate estimate or prepare the right vehicle size.
+        </p>
+        <div class="field" style="max-width:260px;">
+          <label for="bk-travelers">Total Travellers (1–30)</label>
+          <div class="stepper-input">
+            <button type="button" class="stepper-btn" id="bk-dec" aria-label="Decrease travellers">−</button>
+            <input id="bk-travelers" type="number" min="1" max="30" value="${travelers}" />
+            <button type="button" class="stepper-btn" id="bk-inc" aria-label="Increase travellers">+</button>
           </div>
-          <div class="field">
-            <label for="bk-travelers">Total Travelers</label>
-            <input id="bk-travelers" type="number" min="1" max="20" value="${travelers}" />
-          </div>
-          <div class="field">
-            <label for="bk-email">Email Address</label>
-            <input id="bk-email" type="email" placeholder="you@example.com" value="${escapeHtml(b.email)}" />
-          </div>
-          <div class="field">
-            <label for="bk-phone">Phone Number (+91)</label>
-            <input id="bk-phone" type="tel" placeholder="+91 98XXX XXXXX" value="${escapeHtml(b.phone)}" />
-          </div>
-          <div class="field field-full">
-            <label for="bk-notes">Special Notes (Optional)</label>
-            <textarea id="bk-notes" placeholder="Wheelchair support, Jain meals, senior pacing, extra Varanasi night...">${escapeHtml(b.specialNotes)}</textarea>
-          </div>
+        </div>
+        <div class="surface-card" style="background:var(--bg-ivory-soft);margin-top:18px;padding:16px;">
+          <div class="summary-row"><span>Selected Option</span><strong>${escapeHtml(tier.name)}</strong></div>
+          <div class="summary-row"><span>Rate / person</span><strong>${unitPrice !== null ? formatINR(unitPrice) : 'Request a Quote'}</strong></div>
+          <div class="summary-row"><span>Estimated Total (${travelers} pax)</span><span class="summary-total" style="font-size:1.25rem;">${totalEstimate !== null ? formatINR(totalEstimate) : 'Request a Quote'}</span></div>
         </div>
         <div class="wizard-nav">
           <button type="button" class="btn btn-secondary" data-goto-step="2">← Back</button>
-          <button type="button" class="btn btn-primary" id="step3-next-btn">Continue to Visitors →</button>
+          <button type="button" class="btn btn-primary" data-goto-step="4">Continue to Pickup →</button>
         </div>
       </div>
     `;
   } else if (b.step === 4) {
-    stepContent = `
+    stepHtml = `
       <div class="surface-card">
-        <span class="kicker">STEP 4 OF 5</span>
-        <h2 class="card-title" style="font-size:1.55rem;">Visitor Details</h2>
-        <div class="notice-box" style="margin-bottom:16px;">
-          <strong>Privacy Note:</strong> Aadhaar / Passport numbers are <em>not</em> collected online. Our concierge collects verified ID details offline after confirmation.
+        <span class="kicker">STEP 4 OF 7</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Select Pickup Location</h2>
+        <div class="field" style="max-width:440px;">
+          <label for="bk-pickup">Preferred Pickup City / Station / Airport</label>
+          <select id="bk-pickup">
+            ${pkg.pickupOptions
+              .map((opt) => `<option value="${escapeHtml(opt)}" ${b.pickupCity === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+              .join('')}
+          </select>
         </div>
-        <div class="surface-card" style="background:var(--bg-ivory-soft);padding:16px;margin-bottom:14px;">
-          <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.15em;color:var(--text-kicker);text-transform:uppercase;">Primary Pilgrim (Traveler 1)</div>
-          <div style="font-weight:600;margin-top:4px;">${escapeHtml(b.fullName || 'Primary Guest')}</div>
-          <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml(b.email || 'Email pending')} • ${escapeHtml(b.phone || 'Phone pending')}</div>
+        <div class="notice-box" style="margin-top:16px;">
+          <strong>Note:</strong> Exact pickup time and chauffeur details are shared only after owner approval and booking confirmation.
         </div>
-
-        ${
-          neededExtra === 0
-            ? `<p style="color:var(--text-body);font-size:0.9rem;">Solo traveler selected — no additional pilgrim names needed.</p>`
-            : `<div class="form-grid">
-                ${b.additionalVisitors
-                  .map(
-                    (name, idx) => `
-                      <div class="field">
-                        <label for="visitor-${idx}">Traveler ${idx + 2} Full Name</label>
-                        <input id="visitor-${idx}" data-visitor-idx="${idx}" type="text" placeholder="Full name as on ID" value="${escapeHtml(name)}" />
-                      </div>
-                    `
-                  )
-                  .join('')}
-              </div>`
-        }
-
         <div class="wizard-nav">
           <button type="button" class="btn btn-secondary" data-goto-step="3">← Back</button>
-          <button type="button" class="btn btn-primary" data-goto-step="5">Review &amp; Pay 10% →</button>
+          <button type="button" class="btn btn-primary" data-goto-step="5">Continue to Your Details →</button>
+        </div>
+      </div>
+    `;
+  } else if (b.step === 5) {
+    stepHtml = `
+      <div class="surface-card">
+        <span class="kicker">STEP 5 OF 7</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Enter Customer Details</h2>
+        <div class="form-grid">
+          <div class="field field-full">
+            <label for="bk-name">Full Name *</label>
+            <input id="bk-name" type="text" placeholder="e.g., Ramesh Sharma" value="${escapeHtml(b.fullName)}" />
+            ${b.errors.fullName ? `<span class="field-error">${escapeHtml(b.errors.fullName)}</span>` : ''}
+          </div>
+          <div class="field">
+            <label for="bk-mobile">Mobile Number *</label>
+            <input id="bk-mobile" type="tel" placeholder="+91 98XXX XXXXX" value="${escapeHtml(b.mobile)}" />
+            ${b.errors.mobile ? `<span class="field-error">${escapeHtml(b.errors.mobile)}</span>` : ''}
+          </div>
+          <div class="field">
+            <label for="bk-whatsapp">WhatsApp Number *</label>
+            <input id="bk-whatsapp" type="tel" placeholder="+91 98XXX XXXXX" value="${escapeHtml(b.whatsappSame ? b.mobile : b.whatsapp)}" ${b.whatsappSame ? 'disabled' : ''} />
+            <label class="checkbox-inline"><input type="checkbox" id="bk-wa-same" ${b.whatsappSame ? 'checked' : ''} /> Same as mobile number</label>
+          </div>
+          <div class="field field-full">
+            <label for="bk-email">Email Address *</label>
+            <input id="bk-email" type="email" placeholder="you@example.com" value="${escapeHtml(b.email)}" />
+            ${b.errors.email ? `<span class="field-error">${escapeHtml(b.errors.email)}</span>` : ''}
+          </div>
+          <div class="field field-full">
+            <label for="bk-notes">Special Requirements (Optional)</label>
+            <textarea id="bk-notes" placeholder="Senior citizen pacing, wheelchair request, dietary preference, hotel preference, extra nights...">${escapeHtml(b.specialNotes)}</textarea>
+          </div>
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn btn-secondary" data-goto-step="4">← Back</button>
+          <button type="button" class="btn btn-primary" id="step5-next-btn">Review Price Summary →</button>
         </div>
       </div>
     `;
   } else {
-    stepContent = `
+    // Step 6: Complete Price Summary & Submit
+    stepHtml = `
       <div class="surface-card">
-        <span class="kicker">STEP 5 OF 5</span>
-        <h2 class="card-title" style="font-size:1.55rem;">Review &amp; Pay 10% Deposit</h2>
+        <span class="kicker">STEP 6 OF 7 — REVIEW &amp; SUBMIT</span>
+        <h2 class="card-title" style="font-size:1.55rem;">Review Complete Summary</h2>
+
         <div class="surface-card" style="background:var(--bg-ivory-soft);padding:18px;margin-bottom:18px;">
-          <div class="summary-row"><span>Circuit</span><strong>${escapeHtml(circuit.name)}</strong></div>
-          <div class="summary-row"><span>Route</span><strong>${escapeHtml(circuit.route)}</strong></div>
-          <div class="summary-row"><span>Tier</span><strong>${escapeHtml(tier.name)}</strong></div>
-          <div class="summary-row"><span>Dates</span><strong>${formatDateNice(b.arrivalDate)} → ${formatDateNice(departureDate)}</strong></div>
+          <div class="summary-row"><span>Package</span><strong>${escapeHtml(pkg.name)}</strong></div>
+          <div class="summary-row"><span>Destination</span><strong>${escapeHtml(pkg.destination)}</strong></div>
+          <div class="summary-row"><span>Selected Tier / Service</span><strong>${escapeHtml(tier.name)}</strong></div>
+          <div class="summary-row"><span>Duration</span><strong>${pkg.days} Days / ${pkg.nights} Nights</strong></div>
+          <div class="summary-row"><span>Travel Dates</span><strong>${formatDateNice(b.arrivalDate)} → ${formatDateNice(departureDate)}</strong></div>
           <div class="summary-row"><span>Pickup Hub</span><strong>${escapeHtml(b.pickupCity)}</strong></div>
-          <div class="summary-row"><span>Booker</span><strong>${escapeHtml(b.fullName || 'Guest')} (${travelers} pax)</strong></div>
+          <div class="summary-row"><span>Travellers</span><strong>${travelers}</strong></div>
+          <div class="summary-row"><span>Customer</span><strong>${escapeHtml(b.fullName)} • ${escapeHtml(b.mobile)}</strong></div>
+          <div class="summary-row"><span>Email</span><strong>${escapeHtml(b.email)}</strong></div>
+          ${b.specialNotes ? `<div class="summary-row"><span>Special Requirements</span><strong>${escapeHtml(b.specialNotes)}</strong></div>` : ''}
         </div>
 
-        <div class="field" style="margin-bottom:16px;">
-          <label for="bk-referral">Referral / Blessing Code (Try <code>RAM10</code> or <code>KASHI5</code>)</label>
-          <div class="referral-row">
-            <input id="bk-referral" type="text" placeholder="Enter code e.g. RAM10" value="${escapeHtml(b.referralInput)}" style="text-transform:uppercase;" />
-            <button type="button" class="btn btn-secondary" id="apply-referral-btn">Apply</button>
-          </div>
-          ${
-            b.appliedReferral
-              ? `<span style="font-size:0.82rem;color:var(--success);font-weight:600;">Applied: ${escapeHtml(b.appliedReferral.label)} (-${formatINR(discount)})</span>`
-              : ''
-          }
+        <div class="price-summary-box">
+          <div class="summary-row"><span>Estimated Rate / person</span><strong>${unitPrice !== null ? formatINR(unitPrice) : 'Request a Quote'}</strong></div>
+          <div class="summary-row"><span>Estimated Total (${travelers} pax)</span><span class="summary-total">${totalEstimate !== null ? formatINR(totalEstimate) : 'Request a Quote'}</span></div>
+          <div class="summary-row"><span>Online Payment Due Now</span><strong>₹0 (No online payment collected)</strong></div>
         </div>
 
-        <div class="summary-row"><span>Subtotal (${travelers} × ${formatINR(unitPrice)})</span><strong>${formatINR(subtotal)}</strong></div>
-        ${discount > 0 ? `<div class="summary-row"><span>Referral Discount</span><strong style="color:var(--success);">-${formatINR(discount)}</strong></div>` : ''}
-        <div class="summary-row"><span>Total Package Value</span><strong>${formatINR(grandTotal)}</strong></div>
-        <div class="summary-row"><span>Payable Today (10% Hold Deposit)</span><span class="summary-total">${formatINR(depositNow)}</span></div>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:10px 0 0;">
-          No real payment is charged in this preview site. Confirming creates an instant reservation reference ID.
-        </p>
+        <div class="notice-box" style="margin-top:16px;">
+          <strong>Demo Mode Notice:</strong> Submitting this request records it locally in your browser for demonstration and shows your WhatsApp enquiry button. No hotel, vehicle, or darshan slot is reserved until the owner personally reviews and approves your request.
+        </div>
 
         <div class="wizard-nav">
-          <button type="button" class="btn btn-secondary" data-goto-step="4">← Back</button>
-          <button type="button" class="btn btn-primary" id="confirm-booking-btn">Confirm Hold (${formatINR(depositNow)} Demo)</button>
+          <button type="button" class="btn btn-secondary" data-goto-step="5">← Edit Details</button>
+          <button type="button" class="btn btn-primary" id="submit-request-btn">Submit Booking Request</button>
         </div>
       </div>
     `;
@@ -1421,10 +1363,10 @@ function renderBooking() {
   return `
     <div class="container">
       <section class="page-hero">
-        <span class="kicker kicker-light">RESERVATION WIZARD</span>
-        <h1 class="page-hero-title">Reserve Your Shri Ram Darshan Yatra</h1>
+        <span class="kicker kicker-light">ENQUIRY-BASED BOOKING • DEMO MODE</span>
+        <h1 class="page-hero-title">Request Your Pilgrimage Tour</h1>
         <p class="page-hero-desc">
-          Build your personalized itinerary across Ayodhya, Varanasi, Vindhyachal, and Chitrakoot in five simple steps and hold dates with a 10% stage-wise deposit.
+          Submit your booking request in seven clear steps. No payment is collected online — every booking is confirmed only after personal review and approval by the owner.
         </p>
       </section>
 
@@ -1435,11 +1377,11 @@ function renderBooking() {
             <ul class="step-list">
               ${steps
                 .map((s) => {
-                  const active = !b.confirmedRef && b.step === s.num;
-                  const done = b.confirmedRef || b.step > s.num;
+                  const active = !b.submittedRequest && b.step === s.num;
+                  const done = !!b.submittedRequest || b.step > s.num;
                   return `
                     <li>
-                      <button type="button" class="step-btn ${active ? 'active' : ''} ${done ? 'done' : ''}" data-goto-step="${s.num}">
+                      <button type="button" class="step-btn ${active ? 'active' : ''} ${done ? 'done' : ''}" data-goto-step="${s.num}" ${s.num === 7 && !b.submittedRequest ? 'disabled' : ''}>
                         <span class="step-num">${done ? '✓' : s.num}</span>
                         <span>${escapeHtml(s.title)}</span>
                       </button>
@@ -1451,30 +1393,193 @@ function renderBooking() {
           </div>
 
           <div class="surface-card" style="padding:20px;">
-            <span class="kicker" style="margin-bottom:6px;">SELECTED SUMMARY</span>
-            <div style="font-family:var(--font-display);font-size:1.22rem;font-weight:600;">${escapeHtml(tier.name)}</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">${escapeHtml(circuit.shortName)}</div>
-            <div class="summary-row"><span>Rate / traveler</span><strong>${formatINR(unitPrice)}</strong></div>
-            <div class="summary-row"><span>Travelers</span><strong>${travelers}</strong></div>
-            ${discount > 0 ? `<div class="summary-row"><span>Discount</span><strong style="color:var(--success);">-${formatINR(discount)}</strong></div>` : ''}
-            <div class="summary-row"><span>10% Today</span><span class="summary-total" style="font-size:1.15rem;">${formatINR(depositNow)}</span></div>
+            <span class="kicker" style="margin-bottom:6px;">LIVE ESTIMATE</span>
+            <div style="font-family:var(--font-display);font-size:1.18rem;font-weight:600;">${escapeHtml(pkg.name)}</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">${escapeHtml(tier.name)} • ${pkg.days}D/${pkg.nights}N</div>
+            <div class="summary-row"><span>Rate / person</span><strong>${unitPrice !== null ? formatINR(unitPrice) : 'Request a Quote'}</strong></div>
+            <div class="summary-row"><span>Travellers</span><strong>${travelers}</strong></div>
+            <div class="summary-row"><span>Estimated Total</span><span class="summary-total" style="font-size:1.15rem;">${quoteMode ? 'Quote' : formatINR(totalEstimate)}</span></div>
           </div>
         </aside>
 
-        <div>${stepContent}</div>
+        <div>${stepHtml}</div>
       </div>
     </div>
   `;
 }
 
-// Render & Bind
+/* ============================================================
+   VIEW 6: OWNER APPROVAL & BOOKING MANAGEMENT PORTAL (DEMO)
+   - Explicitly marked local browser demo (no exposed credentials)
+   - Shows pending/approved/rejected counts, filter, search,
+     status updates, and WhatsApp follow-up links.
+   ============================================================ */
+function renderOwnerPortal() {
+  const all = loadRequests();
+  const pendingCount = all.filter((r) => r.status === 'Pending').length;
+  const approvedCount = all.filter((r) => r.status === 'Approved').length;
+  const rejectedCount = all.filter((r) => r.status === 'Rejected').length;
+
+  const q = state.ownerSearch.trim().toLowerCase();
+  const filtered = all.filter((r) => {
+    const matchStatus = state.ownerFilter === 'All' || r.status === state.ownerFilter;
+    const matchQuery =
+      !q ||
+      r.ref.toLowerCase().includes(q) ||
+      r.fullName.toLowerCase().includes(q) ||
+      r.packageName.toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
+
+  return `
+    <div class="container">
+      <section class="page-hero">
+        <span class="kicker kicker-light">OWNER PORTAL — DEMO MODE</span>
+        <h1 class="page-hero-title">Booking Request Management</h1>
+        <p class="page-hero-desc">
+          Preview how Shri Ram Darshan Yatra tracks incoming enquiries, reviews customer requirements, approves or rejects requests, and replies directly via WhatsApp.
+        </p>
+      </section>
+
+      <div class="notice-box notice-warn" style="margin-top:24px;">
+        <strong>Demo Notice (No Live Backend Connected):</strong> Because this site is hosted on static GitHub Pages, requests shown below are stored only in <strong>this browser’s localStorage</strong>. No administrative passwords or real customer records are included in the frontend code. See the setup checklist below to activate live database storage and secure owner login.
+      </div>
+
+      <section class="section-compact">
+        <div class="owner-stats-grid">
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">Total Enquiries</span>
+            <span class="owner-stat-val">${all.length}</span>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">Pending Approval</span>
+            <span class="owner-stat-val status-text-pending">${pendingCount}</span>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">Approved</span>
+            <span class="owner-stat-val status-text-approved">${approvedCount}</span>
+          </div>
+          <div class="owner-stat-card">
+            <span class="owner-stat-label">Rejected</span>
+            <span class="owner-stat-val status-text-rejected">${rejectedCount}</span>
+          </div>
+        </div>
+
+        <div class="owner-toolbar surface-card">
+          <div class="pill-bar" style="margin:0;">
+            ${['All', 'Pending', 'Approved', 'Rejected']
+              .map(
+                (st) => `<button type="button" class="filter-pill ${state.ownerFilter === st ? 'active' : ''}" data-owner-filter="${st}">${st}</button>`
+              )
+              .join('')}
+          </div>
+          <div class="owner-search-wrap">
+            <input id="owner-search" type="search" placeholder="Search name, ref, or package..." value="${escapeHtml(state.ownerSearch)}" />
+          </div>
+        </div>
+
+        <div class="owner-list">
+          ${
+            filtered.length === 0
+              ? `<div class="surface-card" style="text-align:center;color:var(--text-muted);">No matching booking requests found in this browser.</div>`
+              : filtered
+                  .map((r) => {
+                    const cleanWa = String(r.whatsapp || r.phone || '').replace(/[^\d]/g, '');
+                    const customerWaUrl = cleanWa
+                      ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                          `Hello ${r.fullName}, thank you for your booking request (${r.ref}) for ${r.packageName} (${r.tierName}) with ${CFG.business.name}. Current status: ${r.status}.`
+                        )}`
+                      : null;
+                    const pillClass =
+                      r.status === 'Approved'
+                        ? 'status-approved'
+                        : r.status === 'Rejected'
+                        ? 'status-rejected'
+                        : 'status-pending';
+                    return `
+                      <article class="surface-card owner-req-card">
+                        <div class="owner-req-head">
+                          <div>
+                            <div class="owner-ref-line">
+                              <strong>${escapeHtml(r.ref)}</strong>
+                              <span class="status-pill ${pillClass}">${escapeHtml(r.status)}</span>
+                              ${r.isSample ? `<span class="sample-tag">Sample Demo</span>` : ''}
+                            </div>
+                            <h3 class="card-title" style="margin:4px 0 2px;">${escapeHtml(r.packageName)} — ${escapeHtml(r.tierName)}</h3>
+                            <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">
+                              ${escapeHtml(r.fullName)} • ${escapeHtml(r.phone)} • ${escapeHtml(r.email)}
+                            </p>
+                          </div>
+                          <div class="owner-req-price">
+                            <span style="font-size:0.76rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;">Estimate</span>
+                            <strong>${r.isQuote ? 'Request a Quote' : formatINR(r.estimatedTotal)}</strong>
+                          </div>
+                        </div>
+
+                        <div class="owner-req-meta">
+                          <span><strong>Dates:</strong> ${formatDateNice(r.arrivalDate)} → ${formatDateNice(r.departureDate)}</span>
+                          <span><strong>Travellers:</strong> ${r.travelers}</span>
+                          <span><strong>Pickup:</strong> ${escapeHtml(r.pickupCity)}</span>
+                          <span><strong>Submitted:</strong> ${escapeHtml(r.createdAt || 'Today')}</span>
+                        </div>
+                        ${r.specialNotes ? `<p class="owner-req-notes"><strong>Notes:</strong> ${escapeHtml(r.specialNotes)}</p>` : ''}
+
+                        <div class="owner-req-actions">
+                          <button type="button" class="btn btn-primary btn-sm" data-owner-status="Approved" data-ref="${escapeHtml(r.ref)}">Approve</button>
+                          <button type="button" class="btn btn-secondary btn-sm" data-owner-status="Pending" data-ref="${escapeHtml(r.ref)}">Mark Pending</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-owner-status="Rejected" data-ref="${escapeHtml(r.ref)}">Reject</button>
+                          ${
+                            customerWaUrl
+                              ? `<a href="${customerWaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp Customer</a>`
+                              : ''
+                          }
+                          <button type="button" class="btn-link-danger" data-owner-delete="${escapeHtml(r.ref)}">Delete</button>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join('')
+          }
+        </div>
+      </section>
+
+      <!-- Live Backend Checklist -->
+      <section class="section">
+        <div class="surface-card">
+          <span class="kicker">REQUIRED FOR LIVE PRODUCTION</span>
+          <h2 class="card-title" style="font-size:1.5rem;">How to Activate Live Booking Storage &amp; Secure Owner Login</h2>
+          <p style="color:var(--text-body);margin-top:0;">
+            GitHub Pages only serves static files. To store real customer requests securely across devices and restrict the Owner Portal to you only, connect one of these backend options:
+          </p>
+          <ul class="dest-list" style="margin-bottom:0;gap:8px;">
+            <li><strong>Database + Auth:</strong> Set up Supabase or Firebase (PostgreSQL/Firestore + Email/Password Auth with row-level security) so only the authenticated owner can read or approve requests.</li>
+            <li><strong>Email / WhatsApp Alerts:</strong> Connect a serverless function or Formspree/Resend endpoint to notify you immediately when a new enquiry is submitted.</li>
+            <li><strong>Separate Admin URL:</strong> Host the private admin dashboard behind authentication rather than storing customer data in the public browser.</li>
+            <li><strong>Online Payments (Optional):</strong> Only add payment collection after setting up a verified gateway (e.g., Razorpay) with server-side webhook verification.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/* ============================================================
+   RENDER & EVENT BINDINGS
+   ============================================================ */
 function render() {
   const root = document.getElementById('app-root');
   if (!root) return;
 
+  updateDocumentMeta();
+
   // Update active nav links
   document.querySelectorAll('.nav-link, .mobile-nav-link').forEach((link) => {
-    link.classList.toggle('active', link.dataset.route === state.route);
+    const r = link.dataset.route;
+    const isActive =
+      r === state.route ||
+      (state.route === 'package' && r === state.activePackageId) ||
+      (state.route === 'package' && r === 'packages' && state.activePackageId !== 'grand-4dham');
+    link.classList.toggle('active', isActive);
   });
 
   if (state.route === 'home') {
@@ -1483,6 +1588,10 @@ function render() {
     root.innerHTML = renderDestinations();
   } else if (state.route === 'packages') {
     root.innerHTML = renderPackages();
+  } else if (state.route === 'package') {
+    root.innerHTML = renderPackageDetail();
+  } else if (state.route === 'owner') {
+    root.innerHTML = renderOwnerPortal();
   } else {
     root.innerHTML = renderBooking();
   }
@@ -1491,7 +1600,7 @@ function render() {
 }
 
 function bindViewEvents() {
-  // Hero destination preview switcher
+  // Hero destination switcher
   document.querySelectorAll('[data-hero-dest]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.heroDestIndex = Number(btn.dataset.heroDest) || 0;
@@ -1499,114 +1608,44 @@ function bindViewEvents() {
     });
   });
 
-  // Circuit selector pills on Home & Packages
-  document.querySelectorAll('[data-home-circuit]').forEach((btn) => {
+  // FAQ accordion
+  document.querySelectorAll('[data-faq-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.selectedCircuitId = btn.dataset.homeCircuit;
-      state.itineraryCircuitId = btn.dataset.homeCircuit;
+      const idx = Number(btn.dataset.faqIdx);
+      state.openFaqIndex = state.openFaqIndex === idx ? -1 : idx;
       render();
     });
   });
 
-  // Itinerary circuit pills
-  document.querySelectorAll('[data-itinerary-circuit]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.itineraryCircuitId = btn.dataset.itineraryCircuit;
-      render();
-    });
+  // Package comparison controls
+  document.getElementById('cmp-package')?.addEventListener('change', (e) => {
+    state.comparePackageId = e.target.value;
+    render();
   });
+  const updateCmpTravelers = (next) => {
+    state.compareTravelers = Math.max(1, Math.min(30, next));
+    render();
+  };
+  document.getElementById('cmp-dec')?.addEventListener('click', () => updateCmpTravelers(state.compareTravelers - 1));
+  document.getElementById('cmp-inc')?.addEventListener('click', () => updateCmpTravelers(state.compareTravelers + 1));
+  document.getElementById('cmp-travelers')?.addEventListener('change', (e) => updateCmpTravelers(Number(e.target.value) || 1));
 
-  // Testimonial carousel
-  document.querySelectorAll('[data-testimonial]').forEach((dot) => {
-    dot.addEventListener('click', () => {
-      state.testimonialIndex = Number(dot.dataset.testimonial) || 0;
-      render();
-    });
-  });
-  const prevT = document.getElementById('prev-testimonial');
-  if (prevT) {
-    prevT.addEventListener('click', () => {
-      state.testimonialIndex = (state.testimonialIndex - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
-      render();
-    });
-  }
-  const nextT = document.getElementById('next-testimonial');
-  if (nextT) {
-    nextT.addEventListener('click', () => {
-      state.testimonialIndex = (state.testimonialIndex + 1) % TESTIMONIALS.length;
-      render();
-    });
-  }
-
-  // Packages page events
-  const scrollEnq = document.getElementById('scroll-enquiry-btn');
-  if (scrollEnq) {
-    scrollEnq.addEventListener('click', () => {
-      document.getElementById('enquire-now')?.scrollIntoView({ behavior: 'smooth' });
-    });
-  }
-  document.querySelectorAll('[data-prefill-enquiry]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.enquiry.circuitId = state.selectedCircuitId;
-      state.enquiry.tierId = btn.dataset.prefillEnquiry;
-      state.enquiry.submitted = false;
-      render();
-      setTimeout(() => document.getElementById('enquire-now')?.scrollIntoView({ behavior: 'smooth' }), 30);
-    });
-  });
-
-  const enqForm = document.getElementById('enquiry-form');
-  if (enqForm) {
-    const syncEnquiry = (rerender = false) => {
-      state.enquiry.circuitId = document.getElementById('enq-circuit').value;
-      state.enquiry.tierId = document.getElementById('enq-tier').value;
-      state.enquiry.travelers = Math.max(1, Number(document.getElementById('enq-travelers').value) || 1);
-      state.enquiry.date = document.getElementById('enq-date').value;
-      state.enquiry.name = document.getElementById('enq-name').value;
-      state.enquiry.phone = document.getElementById('enq-phone').value;
-      state.enquiry.email = document.getElementById('enq-email').value;
-      state.enquiry.message = document.getElementById('enq-message').value;
-      if (rerender) render();
-    };
-    ['enq-circuit', 'enq-tier', 'enq-travelers', 'enq-date'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('change', () => syncEnquiry(true));
-    });
-    ['enq-name', 'enq-phone', 'enq-email', 'enq-message'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('input', () => syncEnquiry(false));
-    });
-    enqForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      syncEnquiry(false);
-      state.enquiry.submitted = true;
-      render();
-      showToast('Enquiry recorded! Check the summary card or open your email app.');
-    });
-    document.getElementById('copy-whatsapp-btn')?.addEventListener('click', () => {
-      syncEnquiry(false);
-      const c = getCircuit(state.enquiry.circuitId);
-      const t = getTier(state.enquiry.tierId);
-      const text = `Namaste! I would like to book ${c.name} (${t.name}) for ${state.enquiry.travelers} traveler(s)${state.enquiry.date ? ` starting ${state.enquiry.date}` : ''}.\nName: ${state.enquiry.name || 'Guest'}\nPhone: ${state.enquiry.phone || 'Not provided'}\nEmail: ${state.enquiry.email || 'Not provided'}${state.enquiry.message ? `\nNotes: ${state.enquiry.message}` : ''}`;
-      const waUrl = `https://wa.me/919839288228?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      navigator.clipboard?.writeText(text).catch(() => {});
-      showToast('Opening WhatsApp concierge (+91 9839288228)...');
-    });
-  }
-
-  // Booking Wizard Events
+  // Booking wizard events
   document.querySelectorAll('[data-goto-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.booking.confirmedRef = null;
-      state.booking.step = Number(btn.dataset.gotoStep) || 1;
+      const target = Number(btn.dataset.gotoStep) || 1;
+      if (target === 7 && !state.booking.submittedRequest) return;
+      state.booking.errors = {};
+      state.booking.step = target;
       render();
       window.scrollTo({ top: 180, behavior: 'smooth' });
     });
   });
 
-  document.getElementById('bk-circuit')?.addEventListener('change', (e) => {
-    state.booking.circuitId = e.target.value;
-    const c = getCircuit(state.booking.circuitId);
-    state.booking.pickupCity = c.pickupOptions[0];
+  document.getElementById('bk-package')?.addEventListener('change', (e) => {
+    state.booking.packageId = e.target.value;
+    const p = getPackage(state.booking.packageId);
+    state.booking.pickupCity = p.pickupOptions[0];
     render();
   });
 
@@ -1619,75 +1658,158 @@ function bindViewEvents() {
 
   document.getElementById('bk-arrival')?.addEventListener('change', (e) => {
     state.booking.arrivalDate = e.target.value;
+    state.booking.errors.arrivalDate = '';
     render();
   });
+
+  document.getElementById('step2-next-btn')?.addEventListener('click', () => {
+    if (!state.booking.arrivalDate) {
+      state.booking.errors = { arrivalDate: 'Please choose a preferred arrival date.' };
+      render();
+      return;
+    }
+    state.booking.errors = {};
+    state.booking.step = 3;
+    render();
+  });
+
+  const updateBkTravelers = (next) => {
+    state.booking.travelers = Math.max(1, Math.min(30, next));
+    render();
+  };
+  document.getElementById('bk-dec')?.addEventListener('click', () => updateBkTravelers(state.booking.travelers - 1));
+  document.getElementById('bk-inc')?.addEventListener('click', () => updateBkTravelers(state.booking.travelers + 1));
+  document.getElementById('bk-travelers')?.addEventListener('change', (e) => updateBkTravelers(Number(e.target.value) || 1));
+
   document.getElementById('bk-pickup')?.addEventListener('change', (e) => {
     state.booking.pickupCity = e.target.value;
   });
 
-  const syncStep3 = () => {
+  const syncStep5 = () => {
     const n = document.getElementById('bk-name');
     if (n) state.booking.fullName = n.value.trim();
-    const tr = document.getElementById('bk-travelers');
-    if (tr) state.booking.travelers = Math.max(1, Math.min(20, Number(tr.value) || 1));
+    const m = document.getElementById('bk-mobile');
+    if (m) state.booking.mobile = m.value.trim();
+    const wa = document.getElementById('bk-whatsapp');
+    if (wa && !state.booking.whatsappSame) state.booking.whatsapp = wa.value.trim();
     const em = document.getElementById('bk-email');
     if (em) state.booking.email = em.value.trim();
-    const ph = document.getElementById('bk-phone');
-    if (ph) state.booking.phone = ph.value.trim();
     const nt = document.getElementById('bk-notes');
     if (nt) state.booking.specialNotes = nt.value.trim();
   };
-  document.getElementById('bk-travelers')?.addEventListener('change', () => {
-    syncStep3();
+
+  ['bk-name', 'bk-mobile', 'bk-whatsapp', 'bk-email', 'bk-notes'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', syncStep5);
+  });
+
+  document.getElementById('bk-wa-same')?.addEventListener('change', (e) => {
+    syncStep5();
+    state.booking.whatsappSame = e.target.checked;
+    if (state.booking.whatsappSame) state.booking.whatsapp = state.booking.mobile;
     render();
   });
-  ['bk-name', 'bk-email', 'bk-phone', 'bk-notes'].forEach((id) => {
-    document.getElementById(id)?.addEventListener('input', syncStep3);
-  });
-  document.getElementById('step3-next-btn')?.addEventListener('click', () => {
-    syncStep3();
-    if (!state.booking.fullName) {
-      showToast('Please enter the primary booker’s name to continue.');
-      document.getElementById('bk-name')?.focus();
+
+  document.getElementById('step5-next-btn')?.addEventListener('click', () => {
+    syncStep5();
+    const errs = {};
+    if (!state.booking.fullName || state.booking.fullName.length < 2) {
+      errs.fullName = 'Please enter your full name.';
+    }
+    const mobileDigits = state.booking.mobile.replace(/[^\d]/g, '');
+    if (mobileDigits.length < 8) {
+      errs.mobile = 'Please enter a valid mobile number.';
+    }
+    if (!state.booking.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.booking.email)) {
+      errs.email = 'Please enter a valid email address.';
+    }
+    if (Object.keys(errs).length > 0) {
+      state.booking.errors = errs;
+      render();
+      showToast('Please correct the highlighted fields to continue.');
       return;
     }
-    state.booking.step = 4;
+    state.booking.errors = {};
+    state.booking.step = 6;
     render();
+    window.scrollTo({ top: 180, behavior: 'smooth' });
   });
 
-  document.querySelectorAll('[data-visitor-idx]').forEach((input) => {
-    input.addEventListener('input', () => {
-      const idx = Number(input.dataset.visitorIdx);
-      state.booking.additionalVisitors[idx] = input.value;
-    });
-  });
-
-  document.getElementById('apply-referral-btn')?.addEventListener('click', () => {
-    const raw = (document.getElementById('bk-referral')?.value || '').trim().toUpperCase();
-    state.booking.referralInput = raw;
-    if (REFERRALS[raw]) {
-      state.booking.appliedReferral = { code: raw, ...REFERRALS[raw] };
-      showToast(`Code ${raw} applied — ${REFERRALS[raw].label}!`);
-    } else {
-      state.booking.appliedReferral = null;
-      showToast('Code not found. Try RAM10, KASHI5, or FAMILY10.');
-    }
+  document.getElementById('submit-request-btn')?.addEventListener('click', () => {
+    const b = state.booking;
+    const pkg = getPackage(b.packageId);
+    const tier = getTier(b.tierId);
+    const travelers = Math.max(1, Math.min(30, Number(b.travelers) || 1));
+    const unitPrice = calcTierUnitPrice(tier, pkg);
+    const isQuote = unitPrice === null;
+    const req = {
+      ref: generateRequestRef(),
+      status: 'Pending',
+      createdAt: todayISO(),
+      packageId: pkg.id,
+      packageName: pkg.name,
+      tierId: tier.id,
+      tierName: tier.name,
+      travelers,
+      arrivalDate: b.arrivalDate,
+      departureDate: calcDepartureDate(b.arrivalDate, pkg.days),
+      pickupCity: b.pickupCity,
+      fullName: b.fullName,
+      phone: b.mobile,
+      whatsapp: b.whatsappSame ? b.mobile : (b.whatsapp || b.mobile),
+      email: b.email,
+      specialNotes: b.specialNotes,
+      estimatedTotal: isQuote ? null : unitPrice * travelers,
+      isQuote,
+      isSample: false,
+    };
+    const existing = loadRequests();
+    saveRequests([req, ...existing]);
+    b.submittedRequest = req;
+    b.step = 7;
     render();
-  });
-
-  document.getElementById('confirm-booking-btn')?.addEventListener('click', () => {
-    const rand = Math.floor(100000 + Math.random() * 900000);
-    state.booking.confirmedRef = `SRDY-2026-${rand}`;
-    render();
-    showToast('Reservation hold confirmed! Reference ID generated.');
+    window.scrollTo({ top: 140, behavior: 'smooth' });
+    showToast('Booking request received — awaiting owner approval (Demo).');
   });
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
-    state.booking.confirmedRef = null;
+    state.booking.submittedRequest = null;
     state.booking.step = 1;
-    state.booking.appliedReferral = null;
-    state.booking.referralInput = '';
+    state.booking.errors = {};
     render();
+  });
+
+  // Owner Portal events
+  document.querySelectorAll('[data-owner-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.ownerFilter = btn.dataset.ownerFilter;
+      render();
+    });
+  });
+
+  document.getElementById('owner-search')?.addEventListener('input', (e) => {
+    state.ownerSearch = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll('[data-owner-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ref = btn.dataset.ref;
+      const nextStatus = btn.dataset.ownerStatus;
+      const updated = loadRequests().map((r) => (r.ref === ref ? { ...r, status: nextStatus } : r));
+      saveRequests(updated);
+      render();
+      showToast(`Request ${ref} marked as ${nextStatus}.`);
+    });
+  });
+
+  document.querySelectorAll('[data-owner-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ref = btn.dataset.ownerDelete;
+      const updated = loadRequests().filter((r) => r.ref !== ref);
+      saveRequests(updated);
+      render();
+      showToast(`Removed demo request ${ref}.`);
+    });
   });
 }
 
@@ -1709,13 +1831,19 @@ function setupHeader() {
       toggle.setAttribute('aria-expanded', 'false');
     });
   });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 720 && !drawer.hidden) {
+      drawer.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 // Init
 window.addEventListener('hashchange', () => {
   syncRouteFromHash();
   render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 });
 
 document.addEventListener('DOMContentLoaded', () => {

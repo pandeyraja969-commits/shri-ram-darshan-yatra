@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pandeyraja969-commits.github.io/shri-ram-darshan-yatra/sitemap.xml
