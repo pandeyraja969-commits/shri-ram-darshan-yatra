@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /api/
 Disallow: /data/
 
-Sitemap: https://shriramdarshanyatra.in/sitemap.xml
+Sitemap: https://pandeyraja969-commits.github.io/shri-ram-darshan-yatra/sitemap.xml
